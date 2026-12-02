@@ -5,10 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LifeMap</title>
   <link rel="stylesheet" href="src/style.css">
+  <link rel="icon" href="src/logo.svg" type="image/svg+xml">
 </head>
 <body>
-<h1>🌎 LifeMap</h1>
-<p>Проєкт у розробці.</p>
+<nav>
+  <a class="logo" href="#home"><img src="src/logo.svg" alt="Логотип LifeMap" width="34" height="34"><span>LifeMap</span></a>
+  <a href="#home">Головна</a>
+  <a href="#interests">Інтереси</a>
+  <a href="#lifemap">Моя LifeMap</a>
+  <a href="#matches">Збіги</a>
+</nav>
+<section id="home" class="hero">
+  <h1>Створи свою LifeMap</h1>
+  <p class="lead">Обери інтереси й знайди людей, схожих на тебе</p>
+  <p class="intro">LifeMap — це сайт, де ти створюєш власну карту інтересів, хобі та цінностей, а система знаходить людей зі схожими інтересами та показує відсоток сумісності.</p>
+  <a class="btn" href="#interests">Створити свою LifeMap</a>
+  <a class="btn secondary" href="#matches">Дивитись збіги</a>
+</section>
+<main>
+  <section id="interests">
+    <h2>Обери інтереси</h2>
+    <div id="tags"></div>
+    <button id="clear" class="btn secondary">Очистити вибір</button>
+  </section>
+  <section id="lifemap">
+    <h2>Моя LifeMap</h2>
+    <div id="map"></div>
+  </section>
+  <section id="matches">
+    <h2>Люди з найбільшою сумісністю</h2>
+    <p id="message"></p>
+    <div id="results"></div>
+  </section>
+</main>
 <script src="src/main.js"></script>
 </body>
 </html>
