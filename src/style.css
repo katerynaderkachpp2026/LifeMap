@@ -28,3 +28,12 @@ main section { background: #fff; border-radius: 12px; padding: 16px; }
   .hero { padding: 36px 12px; }
   h1 { font-size: 26px; }
 }
+
+.profile-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.profile-bar select, .profile-bar input { padding: 8px; border: 1px solid #6d28d9; border-radius: 8px; font-size: 15px; }
+.status { color: #4c1d95; min-height: 1.2em; font-size: 14px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.tab { padding: 6px 12px; border: 1px solid #c4b5fd; border-radius: 8px; background: #f5f3ff;
+       cursor: pointer; font-size: 14px; }
+.tab.active { background: #4c1d95; color: #fff; border-color: #4c1d95; }

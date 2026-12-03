@@ -25,6 +25,14 @@
 <main>
   <section id="interests">
     <h2>Обери інтереси</h2>
+    <div class="profile-bar">
+      <label for="profileSelect">Профіль:</label>
+      <select id="profileSelect"></select>
+      <input id="newProfile" type="text" maxlength="30" placeholder="Ім'я нового профілю">
+      <button id="createProfile" class="btn secondary">Створити профіль</button>
+    </div>
+    <p id="status" class="status"></p>
+    <div id="categories" class="tabs"></div>
     <div id="tags"></div>
     <button id="clear" class="btn secondary">Очистити вибір</button>
   </section>
@@ -38,6 +46,11 @@
     <div id="results"></div>
   </section>
 </main>
+<script src="src/data.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/profile.js"></script>
+<script src="src/tags.js"></script>
+<script src="src/lifemap.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>
