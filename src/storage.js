@@ -14,7 +14,7 @@ function loadData() {
     if (raw && Array.isArray(raw.profiles)) {
       const profiles = raw.profiles
         .filter(p => p && typeof p.name === "string" && p.name.trim() !== "")
-        .map(p => ({ name: p.name, tags: Array.isArray(p.tags) ? [...new Set(p.tags)] : [] }));
+        .map(p => ({ name: p.name, tags: cleanTags(p.tags) }));
       if (profiles.length > 0) {
         const current = profiles.some(p => p.name === raw.current) ? raw.current : profiles[0].name;
         return { current, profiles };
@@ -51,5 +51,20 @@ function addProfile(data, name) {
   }
   data.profiles.push({ name, tags: [] });
   data.current = name;
+  return "";
+}
+
+// Залишаємо лише теги, які існують у категоріях (без повторів)
+function cleanTags(tags) {
+  if (!Array.isArray(tags)) return [];
+  const known = new Set(Object.values(CATEGORIES).flat());
+  return [...new Set(tags)].filter(t => known.has(t));
+}
+
+// Видалення профілю: останній профіль видалити не можна
+function removeProfile(data, name) {
+  if (data.profiles.length <= 1) return "Не можна видалити єдиний профіль.";
+  data.profiles = data.profiles.filter(p => p.name !== name);
+  if (data.current === name) data.current = data.profiles[0].name;
   return "";
 }
