@@ -1,5 +1,18 @@
-// Карта LifeMap (SP2-03)
-// Клік по тегу на карті прибирає його (редагування карти)
+// Карта LifeMap (SP2-03): вибрані інтереси, згруповані за категоріями
+// Клік по тегу з ✕ прибирає його (редагування карти)
+function addGroup(box, title, tags, onRemove) {
+  const h = document.createElement("h3");
+  h.textContent = title;
+  box.appendChild(h);
+  tags.forEach(tag => {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = tag + " ✕";
+    chip.onclick = () => onRemove(tag);
+    box.appendChild(chip);
+  });
+}
+
 function renderLifeMap(selected, onRemove) {
   const box = document.getElementById("map");
   box.innerHTML = "";
@@ -7,11 +20,11 @@ function renderLifeMap(selected, onRemove) {
     box.textContent = "Твоя карта порожня. Обери інтереси вище.";
     return;
   }
-  selected.forEach(tag => {
-    const chip = document.createElement("span");
-    chip.className = "chip";
-    chip.textContent = tag + " ✕";
-    chip.onclick = () => onRemove(tag);
-    box.appendChild(chip);
+  const known = new Set(Object.values(CATEGORIES).flat());
+  Object.entries(CATEGORIES).forEach(([category, tags]) => {
+    const chosen = tags.filter(t => selected.has(t));
+    if (chosen.length > 0) addGroup(box, category, chosen, onRemove);
   });
+  const other = [...selected].filter(t => !known.has(t));
+  if (other.length > 0) addGroup(box, "Інше", other, onRemove);
 }

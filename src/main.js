@@ -31,6 +31,15 @@ document.getElementById('createProfile').onclick = () => {
   update('Створено профіль: ' + data.current);
 };
 
+document.getElementById('deleteProfile').onclick = () => {
+  const name = data.current;
+  if (!confirm('Видалити профіль «' + name + '» разом з його інтересами?')) return;
+  const error = removeProfile(data, name);
+  if (error) { setStatus(error); return; }
+  selected = new Set(currentProfile(data).tags);
+  update('Профіль «' + name + '» видалено');
+};
+
 document.getElementById('clear').onclick = () => {
   selected.clear();
   update('Вибір очищено');
