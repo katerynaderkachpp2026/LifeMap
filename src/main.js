@@ -19,6 +19,7 @@ function update(message) {
   renderProfileBar(data, switchProfile);
   renderTags(selected, toggle);
   renderLifeMap(selected, toggle);
+  renderMatches(selected);
   setStatus(ok ? (message || 'Зміни збережено') : 'Не вдалося зберегти (браузер блокує пам\'ять).');
 }
 

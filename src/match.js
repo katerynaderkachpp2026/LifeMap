@@ -1,0 +1,66 @@
+// Збіги та спільні інтереси (SP2-05 + 04)
+// Порівняння двох наборів: спільні теги, розмір об'єднання, відсоток Жаккара
+function compare(a, b) {
+  const setA = new Set(a);                     // дублікати зникають
+  const setB = new Set(b);
+  const union = new Set([...setA, ...setB]);   // усі різні теги двох людей
+  const common = [...setA].filter(t => setB.has(t));   // перетин
+  const percent = union.size === 0 ? 0 : Math.round((common.length / union.size) * 100);
+  return { common, unionSize: union.size, percent };
+}
+
+function jaccard(a, b) { return compare(a, b).percent; }
+function commonTags(a, b) { return compare(a, b).common; }
+
+function renderMatches(selected) {
+  const msg = document.getElementById("message");
+  const box = document.getElementById("results");
+  box.innerHTML = "";
+  if (selected.size === 0) {
+    msg.textContent = "Оберіть хоча б один тег, щоб побачити збіги.";
+    return;
+  }
+  msg.textContent = "";
+  const mine = [...selected];
+  const list = PEOPLE.map(p => ({ name: p.name, ...compare(mine, p.tags) }));
+  // від найбільшого відсотка; при однакових — за іменем
+  list.sort((x, y) => y.percent - x.percent || x.name.localeCompare(y.name, "uk"));
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const name = document.createElement("strong");
+    name.textContent = p.name;
+    const percent = document.createElement("span");
+    percent.className = "percent";
+    percent.textContent = p.percent + "%";
+    head.append(name, percent);
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    const fill = document.createElement("span");
+    fill.style.width = p.percent + "%";
+    bar.appendChild(fill);
+
+    const summary = document.createElement("div");
+    summary.className = "summary";
+    summary.textContent = "Спільних інтересів: " + p.common.length + " з " + p.unionSize;
+
+    const commonList = document.createElement("div");
+    commonList.className = "common-list";
+    if (p.common.length === 0) {
+      commonList.textContent = "Спільних інтересів немає";
+    } else {
+      p.common.forEach(tag => {          // показуємо лише спільні теги
+        const chip = document.createElement("span");
+        chip.className = "chip common";
+        chip.textContent = "✓ " + tag;
+        commonList.appendChild(chip);
+      });
+    }
+    card.append(head, bar, summary, commonList);
+    box.appendChild(card);
+  });
+}

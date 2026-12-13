@@ -37,3 +37,9 @@ main section { background: #fff; border-radius: 12px; padding: 16px; }
 .tab { padding: 6px 12px; border: 1px solid #c4b5fd; border-radius: 8px; background: #f5f3ff;
        cursor: pointer; font-size: 14px; }
 .tab.active { background: #4c1d95; color: #fff; border-color: #4c1d95; }
+
+.card-head { display: flex; justify-content: space-between; align-items: baseline; }
+.bar { height: 8px; background: #ede9fe; border-radius: 4px; margin: 8px 0; overflow: hidden; }
+.bar span { display: block; height: 100%; background: #6d28d9; }
+.summary { font-size: 14px; color: #555; margin-bottom: 4px; }
+.chip.common { background: #fde68a; border: 1px solid #f59e0b; cursor: default; }
