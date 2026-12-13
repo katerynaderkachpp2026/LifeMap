@@ -18,3 +18,11 @@ function renderProfileBar(data, onSwitch) {
 function setStatus(text) {
   document.getElementById("status").textContent = text;
 }
+
+// Показує дані профілю в усіх розділах: головна, карта, збіги
+function renderOwner(data) {
+  const p = currentProfile(data);
+  document.getElementById("heroProfile").textContent = "Профіль: " + p.name + " · Інтересів: " + p.tags.length;
+  document.querySelector("#lifemap h2").textContent = "Моя LifeMap: " + p.name;
+  document.querySelector("#matches h2").textContent = "Збіги для профілю «" + p.name + "»";
+}

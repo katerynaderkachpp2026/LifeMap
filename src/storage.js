@@ -68,3 +68,17 @@ function removeProfile(data, name) {
   if (data.current === name) data.current = data.profiles[0].name;
   return "";
 }
+
+// Перейменування поточного профілю: повертає текст помилки або ""
+function renameProfile(data, newName) {
+  newName = newName.trim();
+  if (newName === "") return "Введіть нове ім'я профілю.";
+  if (newName.length > 30) return "Ім'я занадто довге (до 30 символів).";
+  const current = currentProfile(data);
+  if (data.profiles.some(p => p !== current && p.name.toLowerCase() === newName.toLowerCase())) {
+    return "Профіль з таким ім'ям уже існує.";
+  }
+  current.name = newName;
+  data.current = newName;
+  return "";
+}
