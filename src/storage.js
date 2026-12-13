@@ -3,8 +3,21 @@
 const STORAGE_KEY = "lifemap-data";
 const DEFAULT_PROFILE = "Мій профіль";
 
+function emptyInfo() {
+  return { city: "", age: "", about: "" };
+}
+
+// Приводимо додаткову інформацію профілю до безпечного вигляду
+function cleanInfo(info) {
+  info = info && typeof info === "object" ? info : {};
+  const city = typeof info.city === "string" ? info.city.trim().slice(0, 40) : "";
+  const about = typeof info.about === "string" ? info.about.trim().slice(0, 200) : "";
+  const age = Number(info.age);
+  return { city, age: Number.isInteger(age) && age >= 14 && age <= 100 ? age : "", about };
+}
+
 function emptyData() {
-  return { current: DEFAULT_PROFILE, profiles: [{ name: DEFAULT_PROFILE, tags: [] }] };
+  return { current: DEFAULT_PROFILE, profiles: [{ name: DEFAULT_PROFILE, tags: [], info: emptyInfo() }] };
 }
 
 // Завантаження: якщо даних немає або вони пошкоджені, повертаємо порожній стан
@@ -14,7 +27,7 @@ function loadData() {
     if (raw && Array.isArray(raw.profiles)) {
       const profiles = raw.profiles
         .filter(p => p && typeof p.name === "string" && p.name.trim() !== "")
-        .map(p => ({ name: p.name, tags: cleanTags(p.tags) }));
+        .map(p => ({ name: p.name, tags: cleanTags(p.tags), info: cleanInfo(p.info) }));
       if (profiles.length > 0) {
         const current = profiles.some(p => p.name === raw.current) ? raw.current : profiles[0].name;
         return { current, profiles };
@@ -49,7 +62,7 @@ function addProfile(data, name) {
   if (data.profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
     return "Профіль з таким ім'ям уже існує.";
   }
-  data.profiles.push({ name, tags: [] });
+  data.profiles.push({ name, tags: [], info: emptyInfo() });
   data.current = name;
   return "";
 }
@@ -80,5 +93,27 @@ function renameProfile(data, newName) {
   }
   current.name = newName;
   data.current = newName;
+  return "";
+}
+
+// Перевірка полів форми профілю: повертає текст помилки або ""
+function validateInfo(form) {
+  const city = String(form.city || "").trim();
+  const about = String(form.about || "").trim();
+  const ageText = String(form.age === undefined || form.age === null ? "" : form.age).trim();
+  if (city.length > 40) return "Назва міста занадто довга (до 40 символів).";
+  if (about.length > 200) return "Опис занадто довгий (до 200 символів).";
+  if (ageText !== "") {
+    const age = Number(ageText);
+    if (!Number.isInteger(age) || age < 14 || age > 100) return "Вік має бути цілим числом від 14 до 100.";
+  }
+  return "";
+}
+
+// Збереження змін профілю (ім'я, місто, вік, опис): повертає помилку або ""
+function updateProfile(data, form) {
+  const error = validateInfo(form) || renameProfile(data, String(form.name || ""));
+  if (error) return error;
+  currentProfile(data).info = cleanInfo(form);
   return "";
 }

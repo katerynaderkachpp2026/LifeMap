@@ -66,7 +66,23 @@ function renderMatches(selected) {
         commonList.appendChild(chip);
       });
     }
-    card.append(head, bar, summary, commonList);
+    const parts = [];
+    if (p.city) parts.push(p.city);
+    if (p.age) parts.push(p.age + " " + ageWord(p.age));
+    const nodes = [head];
+    if (parts.length) {
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = parts.join(" · ");
+      nodes.push(meta);
+    }
+    if (p.about) {
+      const about = document.createElement("p");
+      about.className = "about";
+      about.textContent = p.about;
+      nodes.push(about);
+    }
+    card.append(...nodes, bar, summary, commonList);
     box.appendChild(card);
   });
 }

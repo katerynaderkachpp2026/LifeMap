@@ -14,6 +14,7 @@
   <button id="menuToggle" class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="navLinks">☰</button>
   <div id="navLinks" class="nav-links">
     <a href="#home">Головна</a>
+    <a href="#profile">Профіль</a>
     <a href="#interests">Інтереси</a>
     <a href="#lifemap">Моя LifeMap</a>
     <a href="#matches">Збіги</a>
@@ -23,26 +24,56 @@
   <h1>Створи свою LifeMap</h1>
   <p class="lead">Обери інтереси й знайди людей, схожих на тебе</p>
   <p class="intro">LifeMap — це сайт, де ти створюєш власну карту інтересів, хобі та цінностей, а система знаходить людей зі схожими інтересами та показує відсоток сумісності.</p>
-  <a class="btn" href="#interests">Створити свою LifeMap</a>
+  <a class="btn" href="#profile">Створити свою LifeMap</a>
   <a class="btn secondary" href="#matches">Дивитись збіги</a>
   <p id="heroProfile" class="hero-profile"></p>
 </section>
 <main>
-  <section id="interests">
-    <h2>Обери інтереси</h2>
+  <section id="profile">
+    <h2>Мій профіль</h2>
     <div class="profile-bar">
       <label for="profileSelect">Профіль:</label>
       <select id="profileSelect"></select>
       <input id="newProfile" type="text" maxlength="30" placeholder="Ім'я нового профілю">
-      <button id="createProfile" class="btn secondary">Створити профіль</button>
-      <button id="deleteProfile" class="btn secondary">Видалити профіль</button>
-      <button id="renameProfile" class="btn secondary">Перейменувати профіль</button>
+      <button id="createProfile" class="btn secondary" type="button">Створити профіль</button>
+      <button id="deleteProfile" class="btn secondary" type="button">Видалити профіль</button>
     </div>
-    <p id="profileInfo" class="status"></p>
-    <p id="status" class="status"></p>
+    <p id="status" class="status" role="status"></p>
+    <div id="profileCard" class="profile-card">
+      <div id="pcAvatar" class="avatar" aria-hidden="true"></div>
+      <div class="profile-main">
+        <h3 id="pcName"></h3>
+        <p id="pcMeta" class="meta"></p>
+        <h4>Про мене</h4>
+        <p id="pcAbout" class="about"></p>
+        <p id="pcInterests" class="meta"></p>
+        <button id="editProfile" class="btn" type="button">Редагувати профіль</button>
+      </div>
+    </div>
+    <form id="profileForm" class="profile-form" hidden novalidate>
+      <h3>Редагування профілю</h3>
+      <label for="pfName">Ім'я *</label>
+      <input id="pfName" type="text" maxlength="30" autocomplete="off">
+      <label for="pfCity">Місто</label>
+      <input id="pfCity" type="text" maxlength="40" autocomplete="off">
+      <label for="pfAge">Вік (14-100)</label>
+      <input id="pfAge" type="number" min="14" max="100" inputmode="numeric">
+      <label for="pfAbout">Про мене (до 200 символів)</label>
+      <textarea id="pfAbout" rows="4" maxlength="200"></textarea>
+      <p id="pfCount" class="meta">0/200</p>
+      <p id="pfError" class="error" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn">Зберегти</button>
+        <button type="button" id="cancelEdit" class="btn secondary">Скасувати</button>
+      </div>
+    </form>
+  </section>
+  <section id="interests">
+    <h2>Обери інтереси</h2>
+    <p id="status2" class="status" aria-live="polite"></p>
     <div id="categories" class="tabs"></div>
     <div id="tags"></div>
-    <button id="clear" class="btn secondary">Очистити вибір</button>
+    <button id="clear" class="btn secondary" type="button">Очистити вибір</button>
   </section>
   <section id="lifemap">
     <h2>Моя LifeMap</h2>
