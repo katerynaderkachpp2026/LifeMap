@@ -8,6 +8,7 @@ function toggle(tag) {
 }
 
 function switchProfile(name) {
+  closeProfileForm();
   data.current = name;
   selected = new Set(currentProfile(data).tags);
   update('Відкрито профіль: ' + name);
@@ -16,6 +17,7 @@ function switchProfile(name) {
 // Лише перемальовує сторінку з поточних даних (без запису)
 function render(message) {
   renderProfileBar(data, switchProfile);
+  renderProfileCard(data);
   renderOwner(data);
   renderTags(selected, toggle);
   renderLifeMap(selected, toggle);
@@ -31,6 +33,7 @@ function update(message) {
 }
 
 function createProfile() {
+  closeProfileForm();
   const input = document.getElementById('newProfile');
   const error = addProfile(data, input.value);
   if (error) { setStatus(error); return; }
@@ -45,15 +48,8 @@ document.getElementById('newProfile').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); createProfile(); }
 });
 
-document.getElementById('renameProfile').onclick = () => {
-  const input = document.getElementById('newProfile');
-  const error = renameProfile(data, input.value);
-  if (error) { setStatus(error); return; }
-  input.value = '';
-  update('Профіль перейменовано: ' + data.current);
-};
-
 document.getElementById('deleteProfile').onclick = () => {
+  closeProfileForm();
   const name = data.current;
   if (!confirm('Видалити профіль «' + name + '» разом з його інтересами?')) return;
   const error = removeProfile(data, name);
@@ -71,9 +67,56 @@ document.getElementById('clear').onclick = () => {
 // щоб стара вкладка не перезаписала нові дані
 window.addEventListener('storage', e => {
   if (e.key !== STORAGE_KEY && e.key !== null) return;
+  closeProfileForm();
   data = loadData();
   selected = new Set(currentProfile(data).tags);
   render('Дані оновлено з іншої вкладки');
+});
+
+
+// ----- Форма редагування профілю (PB-01) -----
+const profileForm = document.getElementById('profileForm');
+
+function closeProfileForm() {
+  profileForm.hidden = true;
+  document.getElementById('pfError').textContent = '';
+}
+
+function updateAboutCounter() {
+  document.getElementById('pfCount').textContent = document.getElementById('pfAbout').value.length + '/200';
+}
+
+document.getElementById('editProfile').onclick = () => {
+  const p = currentProfile(data);
+  document.getElementById('pfName').value = p.name;
+  document.getElementById('pfCity').value = p.info.city;
+  document.getElementById('pfAge').value = p.info.age;
+  document.getElementById('pfAbout').value = p.info.about;
+  document.getElementById('pfError').textContent = '';
+  updateAboutCounter();
+  profileForm.hidden = false;
+  document.getElementById('pfName').focus();
+};
+
+document.getElementById('pfAbout').addEventListener('input', updateAboutCounter);
+
+document.getElementById('cancelEdit').onclick = () => {
+  closeProfileForm();
+  document.getElementById('editProfile').focus();
+};
+
+profileForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const error = updateProfile(data, {
+    name: document.getElementById('pfName').value,
+    city: document.getElementById('pfCity').value,
+    age: document.getElementById('pfAge').value,
+    about: document.getElementById('pfAbout').value
+  });
+  if (error) { document.getElementById('pfError').textContent = error; return; }
+  closeProfileForm();
+  update('Профіль збережено');
+  document.getElementById('editProfile').focus();
 });
 
 update();
