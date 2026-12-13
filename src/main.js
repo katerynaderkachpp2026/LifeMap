@@ -13,14 +13,21 @@ function switchProfile(name) {
   update('Відкрито профіль: ' + name);
 }
 
-function update(message) {
-  currentProfile(data).tags = [...selected];
-  const ok = saveData(data);
+// Лише перемальовує сторінку з поточних даних (без запису)
+function render(message) {
   renderProfileBar(data, switchProfile);
+  renderOwner(data);
   renderTags(selected, toggle);
   renderLifeMap(selected, toggle);
   renderMatches(selected);
-  setStatus(ok ? (message || 'Зміни збережено') : 'Не вдалося зберегти (браузер блокує пам\'ять).');
+  setStatus(message || '');
+}
+
+// Записує поточні дані й перемальовує сторінку
+function update(message) {
+  currentProfile(data).tags = [...selected];
+  const ok = saveData(data);
+  render(ok ? (message || 'Зміни збережено') : "Не вдалося зберегти (браузер блокує пам'ять).");
 }
 
 document.getElementById('createProfile').onclick = () => {
@@ -30,6 +37,14 @@ document.getElementById('createProfile').onclick = () => {
   input.value = '';
   selected = new Set();
   update('Створено профіль: ' + data.current);
+};
+
+document.getElementById('renameProfile').onclick = () => {
+  const input = document.getElementById('newProfile');
+  const error = renameProfile(data, input.value);
+  if (error) { setStatus(error); return; }
+  input.value = '';
+  update('Профіль перейменовано: ' + data.current);
 };
 
 document.getElementById('deleteProfile').onclick = () => {
@@ -45,5 +60,14 @@ document.getElementById('clear').onclick = () => {
   selected.clear();
   update('Вибір очищено');
 };
+
+// Якщо сайт відкрито у двох вкладках: підхоплюємо зміни з іншої вкладки,
+// щоб стара вкладка не перезаписала нові дані
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY && e.key !== null) return;
+  data = loadData();
+  selected = new Set(currentProfile(data).tags);
+  render('Дані оновлено з іншої вкладки');
+});
 
 update();

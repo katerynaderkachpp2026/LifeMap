@@ -43,3 +43,5 @@ main section { background: #fff; border-radius: 12px; padding: 16px; }
 .bar span { display: block; height: 100%; background: #6d28d9; }
 .summary { font-size: 14px; color: #555; margin-bottom: 4px; }
 .chip.common { background: #fde68a; border: 1px solid #f59e0b; cursor: default; }
+
+.hero-profile { margin-top: 12px; font-size: 15px; opacity: .9; }
