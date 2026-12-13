@@ -45,3 +45,63 @@ main section { background: #fff; border-radius: 12px; padding: 16px; }
 .chip.common { background: #fde68a; border: 1px solid #f59e0b; cursor: default; }
 
 .hero-profile { margin-top: 12px; font-size: 15px; opacity: .9; }
+
+/* ===== Адаптивність (SP3-04) ===== */
+
+/* Базова типографіка */
+body { font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+h1 { font-size: clamp(26px, 6vw, 40px); }
+h2 { font-size: clamp(20px, 4.5vw, 26px); }
+h1, h2, h3, p, label, .status, .hero-profile, .summary, .card strong { overflow-wrap: anywhere; }
+
+/* Заголовок розділу не ховається під липким меню */
+html { scroll-padding-top: 72px; }
+:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+
+/* Меню */
+nav { z-index: 100; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.nav-links a { padding: 8px 4px; }
+.menu-toggle { display: none; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6);
+               border-radius: 8px; font-size: 22px; line-height: 1; min-width: 44px; min-height: 44px; cursor: pointer; }
+
+/* Кнопки, теги, вкладки зручні для дотику */
+.btn { padding: 12px 20px; min-height: 44px; }
+.tag, .tab, .chip { min-height: 40px; display: inline-flex; align-items: center; }
+.chip.common { min-height: 0; }
+@media (pointer: coarse) { .tag, .tab, .chip:not(.common) { min-height: 44px; } }
+
+/* Панель профілю не виходить за межі екрана */
+.profile-bar > * { min-width: 0; }
+.profile-bar select, .profile-bar input { min-height: 44px; }
+.profile-bar select { max-width: 100%; text-overflow: ellipsis; }
+
+/* Планшет і великі екрани */
+@media (min-width: 1024px) { main { max-width: 860px; } }
+
+/* Телефон */
+@media (max-width: 700px) {
+  nav { padding: 8px 12px; gap: 8px; }
+  nav .logo { margin-right: 0; }
+  .js .menu-toggle { display: block; margin-left: auto; }
+  .nav-links { width: 100%; }
+  .js .nav-links { display: none; flex-direction: column; gap: 0; }
+  .js .nav-links.open { display: flex; }
+  .nav-links a { padding: 12px 8px; border-top: 1px solid rgba(255,255,255,.2); }
+}
+@media (max-width: 600px) {
+  .hero { padding: 32px 14px; }
+  .hero .btn { display: block; max-width: 320px; margin: 10px auto; }
+  main { padding: 10px; }
+  main section { padding: 14px; }
+  .profile-bar { flex-direction: column; align-items: stretch; }
+  .profile-bar select, .profile-bar input, .profile-bar .btn { width: 100%; max-width: 100%; margin: 0; }
+  .card { padding: 12px; }
+  .card-head { gap: 12px; }
+  .percent { font-size: 18px; }
+  .chip.common { font-size: 14px; }
+}
+
+/* Теги на карті LifeMap тепер кнопки (BUG-05) */
+button.chip { border: 0; font: inherit; color: inherit; }
+button.chip:hover { background: #ddd6fe; }

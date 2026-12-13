@@ -30,14 +30,20 @@ function update(message) {
   render(ok ? (message || 'Зміни збережено') : "Не вдалося зберегти (браузер блокує пам'ять).");
 }
 
-document.getElementById('createProfile').onclick = () => {
+function createProfile() {
   const input = document.getElementById('newProfile');
   const error = addProfile(data, input.value);
   if (error) { setStatus(error); return; }
   input.value = '';
   selected = new Set();
   update('Створено профіль: ' + data.current);
-};
+}
+
+document.getElementById('createProfile').onclick = createProfile;
+// Enter у полі імені теж створює профіль
+document.getElementById('newProfile').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); createProfile(); }
+});
 
 document.getElementById('renameProfile').onclick = () => {
   const input = document.getElementById('newProfile');
