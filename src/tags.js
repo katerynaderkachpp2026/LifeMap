@@ -12,7 +12,13 @@ function renderTabs(selected, onToggle) {
     const btn = document.createElement("button");
     btn.className = "tab" + (name === activeCategory ? " active" : "");
     btn.textContent = count > 0 ? name + " (" + count + ")" : name;
-    btn.onclick = () => { activeCategory = name; renderTags(selected, onToggle); };
+    btn.dataset.name = name;
+    btn.onclick = () => {
+      activeCategory = name;
+      renderTags(selected, onToggle);
+      const again = [...document.querySelectorAll("#categories .tab")].find(t => t.dataset.name === name);
+      if (again) again.focus();          // фокус лишається на вкладці
+    };
     box.appendChild(btn);
   });
 }
@@ -30,7 +36,11 @@ function renderTags(selected, onToggle) {
       const btn = document.createElement("button");
       btn.textContent = tag;
       btn.className = "tag" + (selected.has(tag) ? " active" : "");
-      btn.onclick = () => onToggle(tag);
+      btn.onclick = () => {
+        onToggle(tag);
+        const again = [...document.querySelectorAll("#tags .tag")].find(b => b.textContent === tag);
+        if (again) again.focus();        // фокус лишається на тезі
+      };
       box.appendChild(btn);
     });
   });

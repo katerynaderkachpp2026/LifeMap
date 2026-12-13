@@ -4,16 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LifeMap</title>
+  <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="src/style.css">
   <link rel="icon" href="src/logo.svg" type="image/svg+xml">
 </head>
 <body>
 <nav>
   <a class="logo" href="#home"><img src="src/logo.svg" alt="Логотип LifeMap" width="34" height="34"><span>LifeMap</span></a>
-  <a href="#home">Головна</a>
-  <a href="#interests">Інтереси</a>
-  <a href="#lifemap">Моя LifeMap</a>
-  <a href="#matches">Збіги</a>
+  <button id="menuToggle" class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="navLinks">☰</button>
+  <div id="navLinks" class="nav-links">
+    <a href="#home">Головна</a>
+    <a href="#interests">Інтереси</a>
+    <a href="#lifemap">Моя LifeMap</a>
+    <a href="#matches">Збіги</a>
+  </div>
 </nav>
 <section id="home" class="hero">
   <h1>Створи свою LifeMap</h1>
@@ -56,6 +60,7 @@
 <script src="src/tags.js"></script>
 <script src="src/lifemap.js"></script>
 <script src="src/match.js"></script>
+<script src="src/nav.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

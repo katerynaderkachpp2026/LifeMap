@@ -5,10 +5,18 @@ function addGroup(box, title, tags, onRemove) {
   h.textContent = title;
   box.appendChild(h);
   tags.forEach(tag => {
-    const chip = document.createElement("span");
+    const chip = document.createElement("button");   // кнопка: працює з клавіатури
+    chip.type = "button";
     chip.className = "chip";
     chip.textContent = tag + " ✕";
-    chip.onclick = () => onRemove(tag);
+    chip.setAttribute("aria-label", "Прибрати тег " + tag);
+    chip.onclick = () => {
+      const index = [...document.querySelectorAll("#map .chip")].indexOf(chip);
+      onRemove(tag);
+      // повертаємо фокус на сусідній тег, щоб не збивати навігацію клавіатурою
+      const left = document.querySelectorAll("#map .chip");
+      if (left.length > 0) left[Math.min(index, left.length - 1)].focus();
+    };
     box.appendChild(chip);
   });
 }
