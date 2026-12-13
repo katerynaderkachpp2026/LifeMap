@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Life Map: знайди людей за спільними інтересами.">
+<title>Life Map — Головна</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div id="site-header"></div>
+
+<main class="container" id="main">
+
+  <section class="hero">
+    <svg class="deco" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle cx="560" cy="210" r="260" fill="none" stroke="#d9cff6"/>
+      <circle cx="560" cy="210" r="170" fill="none" stroke="#d9cff6"/>
+      <path d="M520 150h14M527 143v14" stroke="#9a82e8" stroke-width="1.5"/>
+      <circle cx="520" cy="320" r="5" fill="#7c5ce0"/>
+      <path d="M770 365h18M779 356v18" stroke="#7c5ce0" stroke-width="1.5"/>
+    </svg>
+
+    <div>
+      <span class="pill">Дружба за спільними інтересами</span>
+      <h1>Знайди своїх.<br><em>За інтересами.</em></h1>
+      <p class="lead">Від джазу до походів: обери, що любиш, і знайди людей, з якими вже є про що поговорити.</p>
+      <a class="btn outline" href="matches.html">Дивитися збіги ↗</a>
+    </div>
+
+    <form class="signup" id="signupForm" novalidate>
+      <div class="eyebrow">Почни з профілю</div>
+      <h2>Створи свій профіль</h2>
+      <p class="sub">Далі обереш інтереси для своєї Life Map.</p>
+
+      <div class="fld">
+        <label for="name">Твоє ім'я</label>
+        <input id="name" type="text" maxlength="30" placeholder="Наприклад, Марія" autocomplete="given-name">
+        <div class="err" id="err-name"></div>
+      </div>
+      <div class="fld">
+        <label for="email">Електронна пошта</label>
+        <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+        <div class="err" id="err-email"></div>
+      </div>
+      <button class="btn block" type="submit">Створити профіль →</button>
+      <p class="note">Твою електронну пошту не буде видно в карті інтересів.</p>
+    </form>
+  </section>
+
+  <div class="how">
+    <h2>Як це працює?</h2>
+    <span class="eyebrow">Три кроки до нових знайомств</span>
+  </div>
+  <section class="steps">
+    <div class="card"><h3><span>1.</span> Обери інтереси</h3><p>Музика, хобі, спорт, цілі — усе, що тобі близьке.</p></div>
+    <div class="card"><h3><span>2.</span> Збери свою карту</h3><p>Побач вибрані інтереси разом і редагуй їх будь-коли.</p></div>
+    <div class="card"><h3><span>3.</span> Знайди друзів</h3><p>Дізнайся, з ким у тебе найбільше спільного.</p></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="common.js"></script>
+<script>
+  LM.chrome("home", "");
+
+  const $ = id => document.getElementById(id);
+  const nameRe = /^[A-Za-zА-Яа-яІіЇїЄєҐґ'’\- ]+$/;
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  // якщо профіль уже є, підставляємо його дані
+  const existing = LM.loadProfile();
+  if (existing) { $("name").value = existing.firstName || ""; $("email").value = existing.email || ""; }
+
+  $("signupForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("name").value.trim();
+    const email = $("email").value.trim();
+    const errors = {};
+
+    if (!name) errors.name = "Введи своє ім'я.";
+    else if (name.length < 2) errors.name = "Ім'я має містити щонайменше 2 символи.";
+    else if (!nameRe.test(name)) errors.name = "Ім'я може містити лише літери.";
+
+    if (!email) errors.email = "Введи електронну пошту.";
+    else if (!emailRe.test(email)) errors.email = "Схоже, адреса введена неправильно.";
+
+    ["name", "email"].forEach(f => {
+      $("err-" + f).textContent = errors[f] || "";
+      $(f).classList.toggle("invalid", !!errors[f]);
+    });
+    if (Object.keys(errors).length) { $(Object.keys(errors)[0]).focus(); return; }
+
+    const p = LM.loadProfile() || {};
+    p.firstName = name;
+    p.email = email;
+    LM.saveProfile(p);
+    location.href = "interests.html";
+  });
+</script>
+</body>
+</html>

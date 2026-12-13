@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Life Map: збіги за інтересами та відсоток сумісності.">
+<title>Life Map — Збіги</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div id="site-header"></div>
+
+<main class="container" id="main">
+  <div class="eyebrow" style="margin-top:34px">3. Твої збіги</div>
+  <div class="page-head" style="padding-top:8px">
+    <h1>З ким у тебе найбільше спільного?</h1>
+    <p>(Збіги впорядковано за відсотком сумісності на основі твоїх тегів.)</p>
+  </div>
+
+  <div class="hint-card hidden" id="fewHint">
+    Ти обрав(ла) мало інтересів, тому оцінка може бути неточною. <a href="interests.html">Додай ще кілька</a>, і збіги стануть кращими.
+  </div>
+
+  <section class="filters hidden" id="filters" aria-label="Фільтр за інтересом">
+    <div class="m-title">ПОКАЗАТИ ТИХ, КОГО ЦІКАВИТЬ…</div>
+    <div class="tags" id="filterTags"></div>
+  </section>
+
+  <div class="m-bar">
+    <div class="m-count" role="status" aria-live="polite"><b id="profCount"></b> <span id="profWord"></span></div>
+    <div class="m-tools">
+      <button class="link hidden" id="resetFilter" type="button">Скинути фільтр</button>
+      <label class="sr" for="minSel">Мінімальна сумісність</label>
+      <select id="minSel">
+        <option value="0">Усі збіги</option>
+        <option value="1">Від 1 %</option>
+        <option value="30">Від 30 %</option>
+        <option value="50">Від 50 %</option>
+      </select>
+      <button class="btn outline" id="sortBtn" type="button" style="padding:7px 14px;font-size:11px"></button>
+    </div>
+  </div>
+
+  <section class="matches" id="matches" aria-label="Список збігів"></section>
+
+  <details class="how-calc">
+    <summary>Як рахується сумісність?</summary>
+    <p>Формула: <code>спільні інтереси ÷ усі різні інтереси двох людей × 100</code>.</p>
+    <p id="calcExample"></p>
+  </details>
+
+  <div class="m-info">
+    <span>Сумісність показує збіг інтересів, а не визначає, з ким ти можеш подружитися.</span>
+    <a class="btn outline" href="interests.html" style="padding:7px 14px;font-size:11px">Змінити інтереси →</a>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="common.js"></script>
+<script>
+  LM.chrome("matches", "КРОК 3");
+  const $ = id => document.getElementById(id);
+  let desc = true;                 // true: спочатку найбільші збіги
+  const activeTags = new Set();    // вибрані в фільтрі інтереси
+
+  function levelOf(p) {
+    if (p >= 50) return ["high", "Високий збіг"];
+    if (p >= 25) return ["mid", "Середній збіг"];
+    return ["low", "Низький збіг"];
+  }
+  function label(text, extra) {
+    const t = document.createElement("div");
+    t.className = "m-title" + (extra ? " " + extra : "");
+    t.textContent = text;
+    return t;
+  }
+  function joinUk(arr) {   // «музика, походи та кава»
+    return arr.length < 2 ? arr.join("") : arr.slice(0, -1).join(", ") + " та " + arr[arr.length - 1];
+  }
+  function toggleTag(t) {
+    if (activeTags.has(t)) activeTags.delete(t); else activeTags.add(t);
+    render();
+  }
+
+  /* фільтр-кнопки з моїх інтересів */
+  function renderFilters() {
+    const box = $("filterTags");
+    box.innerHTML = "";
+    // забрати з фільтра ті теги, яких більше немає серед моїх
+    [...activeTags].forEach(t => { if (!LM.interests.has(t)) activeTags.delete(t); });
+    LM.orderedInterests().forEach(t => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ftag";
+      b.textContent = t;
+      b.setAttribute("aria-pressed", activeTags.has(t));
+      b.addEventListener("click", () => toggleTag(t));
+      box.appendChild(b);
+    });
+    $("filters").classList.toggle("hidden", LM.interests.size === 0);
+    $("resetFilter").classList.toggle("hidden", activeTags.size === 0);
+  }
+
+  function emptyBox(html) {
+    const box = document.createElement("div");
+    box.className = "card";
+    box.style.gridColumn = "1 / -1";
+    box.style.textAlign = "center";
+    box.innerHTML = html;
+    return box;
+  }
+
+  function render() {
+    renderFilters();
+    const min = Number($("minSel").value);
+    const all = LM.findMatches(LM.interests, LM.SAMPLES);                  // алгоритм підбору
+    let list = all.filter(m => m.percent >= min);
+    if (activeTags.size) list = list.filter(m => m.shared.some(t => activeTags.has(t)));
+    list = LM.sortMatches(list, desc);                                      // сортування
+
+    $("profCount").textContent = list.length;
+    $("profWord").textContent = LM.plural(list.length, ["профіль", "профілі", "профілів"]);
+    $("sortBtn").textContent = desc ? "Спочатку найбільші збіги" : "Спочатку найменші збіги";
+    $("fewHint").classList.toggle("hidden", !(LM.interests.size > 0 && LM.interests.size < 3));
+
+    const best = LM.sortMatches(all, true)[0];
+    $("calcExample").textContent = LM.interests.size && best
+      ? "Приклад: з профілем «" + best.name + "» у вас " + best.shared.length + " спільних із " + best.union +
+        " різних інтересів, тож " + best.shared.length + " ÷ " + best.union + " × 100 ≈ " + best.percent + " %."
+      : "Обери інтереси, і тут з'явиться приклад розрахунку для твого найкращого збігу.";
+
+    const root = $("matches");
+    root.innerHTML = "";
+
+    if (LM.interests.size === 0) {
+      root.appendChild(emptyBox('<p style="margin:0 0 14px;color:#6b6785">Спершу обери інтереси, щоб побачити збіги.</p><a class="btn" href="interests.html">Обрати інтереси →</a>'));
+      return;
+    }
+    if (!list.length) {
+      root.appendChild(emptyBox('<p style="margin:0;color:#6b6785">За таким фільтром збігів немає. Спробуй змінити фільтр або вибрати «Усі збіги».</p>'));
+      return;
+    }
+
+    list.forEach(m => {
+      const n = m.shared.length;
+      const rank = LM.rankOf(m, all);
+      const isBest = rank === 1 && m.percent > 0;
+      const card = document.createElement("article");
+      card.className = "match" + (isBest ? " top" : "");
+      card.setAttribute("aria-label", m.name + ", сумісність " + m.percent + " відсотків");
+
+      if (isBest) {
+        const b = document.createElement("div");
+        b.className = "best";
+        b.textContent = "★ Найкращий збіг";
+        card.appendChild(b);
+      }
+
+      /* шапка: аватар, ім'я, вік і місто, рівень, індикатор відсотка */
+      const top = document.createElement("div");
+      top.className = "m-top";
+      const ava = document.createElement("div");
+      ava.className = "m-ava";
+      ava.style.background = m.color;
+      ava.textContent = m.name.charAt(0);
+      ava.setAttribute("aria-hidden", "true");
+
+      const nm = document.createElement("div");
+      nm.className = "nm";
+      const strong = document.createElement("strong");
+      const rk = document.createElement("span");
+      rk.className = "rank";
+      rk.textContent = "№" + rank;
+      strong.append(rk, m.name);
+      const meta = document.createElement("small");
+      meta.className = "m-meta";
+      meta.textContent = m.age + " р. · " + m.city;
+      const [lvCls, lvText] = levelOf(m.percent);
+      const lv = document.createElement("span");
+      lv.className = "level " + lvCls;
+      lv.textContent = lvText;
+      nm.append(strong, meta, document.createElement("br"), lv);
+
+      const gauge = document.createElement("div");
+      gauge.className = "gauge " + lvCls;
+      gauge.style.setProperty("--v", m.percent);
+      gauge.setAttribute("role", "img");
+      gauge.setAttribute("aria-label", "Сумісність " + m.percent + " відсотків");
+      gauge.innerHTML = '<div class="in"><b>' + m.percent + '%</b><small>сумісність</small></div>';
+      top.append(ava, nm, gauge);
+      card.appendChild(top);
+
+      /* «що вас поєднує» */
+      const common = document.createElement("p");
+      common.className = "common";
+      if (n) {
+        common.append("Вас поєднує: ");
+        const bb = document.createElement("b");
+        bb.textContent = joinUk(m.shared);
+        common.append(bb, ".");
+      } else {
+        common.textContent = "Поки що спільних інтересів немає, але це нагода відкрити для себе щось нове.";
+      }
+      card.appendChild(common);
+
+      const bio = document.createElement("p");
+      bio.className = "m-bio";
+      bio.textContent = m.bio;
+      card.appendChild(bio);
+
+      /* спільні інтереси: кожен тег клікабельний і фільтрує список */
+      card.appendChild(label(n ? "СПІЛЬНІ ІНТЕРЕСИ (" + n + ")" : "СПІЛЬНІ ІНТЕРЕСИ", "m-sep"));
+      if (n) {
+        const tags = document.createElement("div");
+        tags.className = "m-tags";
+        m.shared.forEach(t => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "shared";
+          b.textContent = t;
+          b.title = "Показати тих, кого цікавить: " + t;
+          b.setAttribute("aria-pressed", activeTags.has(t));
+          b.addEventListener("click", () => toggleTag(t));
+          tags.appendChild(b);
+        });
+        card.appendChild(tags);
+      } else {
+        const none = document.createElement("div");
+        none.className = "m-none";
+        none.textContent = "Поки немає спільних інтересів.";
+        card.appendChild(none);
+      }
+
+      if (m.others.length) {
+        card.appendChild(label("ЩЕ ЦІКАВИТЬСЯ", "m-sep"));
+        const d = document.createElement("div");
+        d.className = "m-tags";
+        m.others.forEach(t => {
+          const s = document.createElement("span");
+          s.className = "other";
+          s.textContent = t;
+          d.appendChild(s);
+        });
+        card.appendChild(d);
+      }
+      root.appendChild(card);
+    });
+  }
+
+  $("sortBtn").addEventListener("click", () => { desc = !desc; render(); });
+  $("minSel").addEventListener("change", render);
+  $("resetFilter").addEventListener("click", () => { activeTags.clear(); render(); });
+
+  /* Якщо інтереси змінили в іншій вкладці або сторінка відкрилася з кешу, список перераховується */
+  window.addEventListener("storage", e => {
+    if (e.key === "lifemapInterests") { LM.reloadInterests(); render(); }
+  });
+  window.addEventListener("pageshow", () => { LM.reloadInterests(); render(); });
+
+  render();
+</script>
+</body>
+</html>

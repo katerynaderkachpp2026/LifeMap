@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Life Map: обери свої інтереси.">
+<title>Life Map — Інтереси</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div id="site-header"></div>
+
+<main class="container" id="main">
+  <div class="eyebrow" style="margin-top:34px">1. Твої інтереси</div>
+  <div class="page-head" style="padding-top:8px">
+    <h1>Обери інтереси</h1>
+    <p>(Познач те, що любиш. Із цих тегів складеться твоя особиста карта.)</p>
+  </div>
+
+  <div class="layout">
+    <section class="cats" id="cats"></section>
+
+    <aside class="panel side">
+      <div class="eyebrow" style="font-size:10px">Твій вибір</div>
+      <div class="big" id="bigCount"></div>
+      <p class="txt" id="sideTxt"></p>
+      <div class="chips" id="chips"></div>
+      <button class="btn block" id="createBtn" type="button">Створити мою карту →</button>
+      <p style="margin:12px 0 0"><button class="link" id="clearBtn" type="button">Очистити вибір</button></p>
+    </aside>
+  </div>
+
+  <p class="infobar"><i>i</i>Повторний вибір знімає тег. Інтереси можна змінити в будь-який момент.</p>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="common.js"></script>
+<script>
+  LM.chrome("interests", "КРОК 1");
+  const $ = id => document.getElementById(id);
+
+  function toggle(item) {
+    if (LM.interests.has(item)) LM.interests.delete(item); else LM.interests.add(item);
+    LM.saveInterests();
+    render();
+  }
+
+  function render() {
+    /* картки категорій */
+    const root = $("cats");
+    root.innerHTML = "";
+    LM.CATEGORIES.forEach(cat => {
+      const card = document.createElement("div");
+      card.className = "cat";
+      card.innerHTML = '<div class="cat-head"><span class="ico">' + LM.icon(cat.icon) + "</span><span></span></div>";
+      card.querySelector(".cat-head span:last-child").textContent = cat.name;
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      cat.items.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tag" + (LM.interests.has(item) ? " on" : "");
+        b.textContent = item;
+        b.setAttribute("aria-pressed", LM.interests.has(item));
+        b.addEventListener("click", () => toggle(item));
+        tags.appendChild(b);
+      });
+      card.appendChild(tags);
+      root.appendChild(card);
+    });
+
+    /* правий блок «Твій вибір» */
+    const n = LM.interests.size;
+    $("bigCount").textContent = n + " " + LM.plural(n, ["інтерес", "інтереси", "інтересів"]);
+    $("sideTxt").textContent = n
+      ? "Саме за цими тегами Life Map шукатиме збіги."
+      : "Поки нічого не вибрано. Познач хоча б один тег.";
+    const chips = $("chips");
+    chips.innerHTML = "";
+    LM.orderedInterests().forEach(item => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.append(item + " ");
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.setAttribute("aria-label", "Прибрати: " + item);
+      x.addEventListener("click", () => toggle(item));
+      c.appendChild(x);
+      chips.appendChild(c);
+    });
+    $("createBtn").disabled = n === 0;
+  }
+
+  $("createBtn").addEventListener("click", () => {
+    if (LM.interests.size === 0) { LM.toast("Обери хоча б один інтерес"); return; }
+    location.href = "mymap.html";
+  });
+  $("clearBtn").addEventListener("click", () => {
+    LM.interests.clear();
+    LM.saveInterests();
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
