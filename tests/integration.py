@@ -20,30 +20,30 @@ with sync_playwright() as pw:
 
     # ---------- 1. Навігація з головної ----------
     print("\n1. Навігація з головної")
-    page.goto(URL("index.html"))
+    page.goto(URL("home.html"))
     check("головна відкрилась (є заголовок «Знайди своїх.»)", "Знайди своїх" in page.inner_text("h1"))
     for text, fname, h1 in [("Інтереси", "interests.html", "Обери інтереси"),
                             ("Моя Life Map", "mymap.html", "Моя Life Map"),
                             ("Збіги", "matches.html", "З ким у тебе найбільше спільного?"),
-                            ("Головна", "index.html", "Знайди своїх")]:
+                            ("Головна", "home.html", "Знайди своїх")]:
         page.click(f'.main-nav a:text-is("{text}")')
         page.wait_for_load_state()
         check(f"меню «{text}» веде на {fname}", page.url.endswith(fname) and h1 in page.inner_text("h1"), page.url)
         check(f"  активний пункт меню на {fname} підсвічений і має aria-current",
               page.get_attribute(".main-nav a.active", "aria-current") == "page")
     page.click('.brand'); page.wait_for_load_state()
-    check("логотип веде на головну", page.url.endswith("index.html"))
+    check("логотип веде на головну", page.url.endswith("home.html"))
     page.click('text=Дивитися збіги'); page.wait_for_load_state()
     check("кнопка «Дивитися збіги» на головній веде до збігів", page.url.endswith("matches.html"))
 
     # ---------- 2. Створення профілю з головної ----------
     print("\n2. Створення профілю на головній")
     page.evaluate("localStorage.clear()")
-    page.goto(URL("index.html"))
+    page.goto(URL("home.html"))
     page.click('button:text("Створити профіль")')
     check("порожня форма: помилка для імені", "Введи" in page.inner_text("#err-name"))
     check("порожня форма: помилка для пошти", "Введи" in page.inner_text("#err-email"))
-    check("порожня форма: залишились на головній", page.url.endswith("index.html"))
+    check("порожня форма: залишились на головній", page.url.endswith("home.html"))
     page.fill("#name", "М1"); page.fill("#email", "bad")
     page.click('button:text("Створити профіль")')
     check("ім'я з цифрою відхилено", "лише літери" in page.inner_text("#err-name"))
@@ -163,7 +163,7 @@ with sync_playwright() as pw:
     # ---------- 7. Наскрізний сценарій ----------
     print("\n7. Наскрізний сценарій з нуля")
     page.evaluate("localStorage.clear()")
-    page.goto(URL("index.html"))
+    page.goto(URL("home.html"))
     page.fill("#name", "Ванесса"); page.fill("#email", "v@example.com")
     page.click('button:text("Створити профіль")'); page.wait_for_load_state()
     for t in ["фото", "музика", "море", "джаз"]:
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
 
     # доступність: у кожного поля є підпис
     unlabeled = []
-    for p in ["index.html","interests.html","mymap.html","matches.html","profile.html"]:
+    for p in ["home.html","interests.html","mymap.html","matches.html","profile.html"]:
         page.goto(URL(p))
         bad = page.evaluate("""()=>[...document.querySelectorAll('input,select,textarea')].filter(e=>{
             if(e.type==='hidden') return false;
@@ -197,7 +197,7 @@ with sync_playwright() as pw:
 
     # продуктивність
     perf = []
-    for p in ["index.html","interests.html","mymap.html","matches.html","profile.html"]:
+    for p in ["home.html","interests.html","mymap.html","matches.html","profile.html"]:
         page.goto(URL(p))
         t = page.evaluate("(()=>{const n=performance.getEntriesByType('navigation')[0];return Math.round(n.domContentLoadedEventEnd)})()")
         perf.append((p, t))
@@ -210,7 +210,7 @@ with sync_playwright() as pw:
     m.goto(URL("matches.html"))
     m.evaluate("localStorage.setItem('lifemapInterests', JSON.stringify(['музика','походи','кава','англійська']))")
     over = []
-    for p in ["index.html","interests.html","mymap.html","matches.html","profile.html"]:
+    for p in ["home.html","interests.html","mymap.html","matches.html","profile.html"]:
         m.goto(URL(p))
         if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"): over.append(p)
     check("на екрані 390 px немає горизонтальної прокрутки", not over, over)

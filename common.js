@@ -146,7 +146,7 @@
   /* Шапка і підвал (однакові на всіх сторінках) */
   function chrome(active, stepText) {
     const links = [
-      ["home", "index.html", "Головна"],
+      ["home", "home.html", "Головна"],
       ["interests", "interests.html", "Інтереси"],
       ["mymap", "mymap.html", "Моя Life Map"],
       ["matches", "matches.html", "Збіги"]
@@ -167,7 +167,7 @@
     if (h) {
       h.innerHTML =
         '<header class="site-header"><div class="container header-inner">' +
-        '<a class="brand" href="index.html"><span class="logo">' + LOGO + "</span>Life Map</a>" +
+        '<a class="brand" href="home.html"><span class="logo">' + LOGO + "</span>Life Map</a>" +
         '<nav class="main-nav" aria-label="Головна навігація">' + nav + "</nav>" +
         '<div class="header-right">' + right + "</div></div></header>";
       if (p && p.firstName) {
