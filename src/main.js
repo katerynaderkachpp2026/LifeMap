@@ -14,20 +14,32 @@ function switchProfile(name) {
   update('Відкрито профіль: ' + name);
 }
 
+// Зміна важливості інтересу (PB-12): 1 = звичайна, 2 = важлива, 3 = дуже важлива
+function setLevel(tag, level) {
+  const profile = currentProfile(data);
+  const weights = { ...profile.weights };
+  if (level > 1) weights[tag] = level; else delete weights[tag];
+  profile.weights = weights;
+  update('Важливість змінено: ' + tag);
+}
+
 // Лише перемальовує сторінку з поточних даних (без запису)
 function render(message) {
   renderProfileBar(data, switchProfile);
   renderProfileCard(data);
   renderOwner(data);
   renderTags(selected, toggle);
-  renderLifeMap(selected, toggle);
-  renderMatches(selected);
+  const weights = currentProfile(data).weights;
+  renderLifeMap(selected, toggle, weights, setLevel);
+  renderMatches(selected, weights);
   setStatus(message || '');
 }
 
 // Записує поточні дані й перемальовує сторінку
 function update(message) {
-  currentProfile(data).tags = [...selected];
+  const profile = currentProfile(data);
+  profile.tags = [...selected];
+  profile.weights = cleanWeights(profile.weights, profile.tags);   // видалений тег втрачає важливість
   const ok = saveData(data);
   render(ok ? (message || 'Зміни збережено') : "Не вдалося зберегти (браузер блокує пам'ять).");
 }

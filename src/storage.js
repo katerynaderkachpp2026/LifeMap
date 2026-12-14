@@ -3,6 +3,25 @@
 const STORAGE_KEY = "lifemap-data";
 const DEFAULT_PROFILE = "Мій профіль";
 
+// Рівні важливості інтересу (PB-12): 1 = звичайний, 2 = важливий, 3 = дуже важливий.
+// Рівень дорівнює «балам» інтересу в алгоритмі; звичайний (1) окремо не зберігаємо.
+const LEVELS = [
+  { value: 1, label: "Звичайна" },
+  { value: 2, label: "Важлива" },
+  { value: 3, label: "Дуже важлива" }
+];
+
+// Залишаємо лише рівні 2 і 3 для тегів, які справді є в профілі
+function cleanWeights(weights, tags) {
+  const result = {};
+  if (!weights || typeof weights !== "object") return result;
+  tags.forEach(tag => {
+    const level = Number(weights[tag]);
+    if (level === 2 || level === 3) result[tag] = level;
+  });
+  return result;
+}
+
 function emptyInfo() {
   return { city: "", age: "", about: "" };
 }
@@ -17,7 +36,7 @@ function cleanInfo(info) {
 }
 
 function emptyData() {
-  return { current: DEFAULT_PROFILE, profiles: [{ name: DEFAULT_PROFILE, tags: [], info: emptyInfo() }] };
+  return { current: DEFAULT_PROFILE, profiles: [{ name: DEFAULT_PROFILE, tags: [], weights: {}, info: emptyInfo() }] };
 }
 
 // Завантаження: якщо даних немає або вони пошкоджені, повертаємо порожній стан
@@ -27,7 +46,10 @@ function loadData() {
     if (raw && Array.isArray(raw.profiles)) {
       const profiles = raw.profiles
         .filter(p => p && typeof p.name === "string" && p.name.trim() !== "")
-        .map(p => ({ name: p.name, tags: cleanTags(p.tags), info: cleanInfo(p.info) }));
+        .map(p => {
+          const tags = cleanTags(p.tags);
+          return { name: p.name, tags, weights: cleanWeights(p.weights, tags), info: cleanInfo(p.info) };
+        });
       if (profiles.length > 0) {
         const current = profiles.some(p => p.name === raw.current) ? raw.current : profiles[0].name;
         return { current, profiles };
@@ -62,7 +84,7 @@ function addProfile(data, name) {
   if (data.profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
     return "Профіль з таким ім'ям уже існує.";
   }
-  data.profiles.push({ name, tags: [], info: emptyInfo() });
+  data.profiles.push({ name, tags: [], weights: {}, info: emptyInfo() });
   data.current = name;
   return "";
 }

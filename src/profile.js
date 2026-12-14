@@ -37,7 +37,8 @@ function renderProfileCard(data) {
   if (p.info.age !== "") parts.push(p.info.age + " " + ageWord(p.info.age));
   document.getElementById("pcMeta").textContent = parts.length ? parts.join(" · ") : "Місто і вік не вказано";
   document.getElementById("pcAbout").textContent = p.info.about || "Опис не додано. Натисни «Редагувати профіль», щоб розповісти про себе.";
-  document.getElementById("pcInterests").textContent = "Інтересів у профілі: " + p.tags.length;
+  const important = Object.keys(p.weights).length;
+  document.getElementById("pcInterests").textContent = "Інтересів у профілі: " + p.tags.length + (important ? " (важливих: " + important + ")" : "");
 }
 
 // Показує дані профілю в усіх розділах: головна, карта, збіги

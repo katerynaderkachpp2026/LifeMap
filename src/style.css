@@ -129,3 +129,16 @@ button.chip:hover { background: #ddd6fe; }
   .profile-card { flex-direction: column; }
   .form-actions .btn { width: 100%; }
 }
+
+/* ===== Важливість інтересів (PB-12) ===== */
+.map-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 10px 4px 0; max-width: 100%; }
+.map-item .chip { margin: 0; }
+select.level { min-height: 44px; padding: 6px 8px; border: 1px solid #6d28d9; border-radius: 8px; font: inherit;
+               font-size: 14px; background: #fff; max-width: 100%; }
+.chip[data-level="2"] { background: #ddd6fe; font-weight: bold; }
+.chip[data-level="3"] { background: #c4b5fd; font-weight: bold; }
+.chip.common { gap: 6px; }
+.chip.common[data-level="2"]::after { content: "★"; }
+.chip.common[data-level="3"]::after { content: "★★"; }
+.chip.common[data-level="2"], .chip.common[data-level="3"] { background: #fcd34d; border-color: #d97706; }
+.summary.points:empty { display: none; }
