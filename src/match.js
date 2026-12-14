@@ -5,12 +5,20 @@ function compare(a, b) {
   const setB = new Set(b);
   const union = new Set([...setA, ...setB]);   // усі різні теги двох людей
   const common = [...setA].filter(t => setB.has(t));   // перетин
-  const percent = union.size === 0 ? 0 : Math.round((common.length / union.size) * 100);
-  return { common, unionSize: union.size, percent };
+  const ratio = union.size === 0 ? 0 : common.length / union.size;   // точне значення Жаккара
+  const percent = Math.round(ratio * 100);                           // відсоток для показу
+  return { common, unionSize: union.size, percent, ratio };
 }
 
 function jaccard(a, b) { return compare(a, b).percent; }
 function commonTags(a, b) { return compare(a, b).common; }
+
+// Порядок: від найбільшої точної сумісності; при повній рівності за іменем (PB-09)
+function rankPeople(mine, people) {
+  return people
+    .map(p => ({ ...p, ...compare(mine, p.tags) }))
+    .sort((x, y) => y.ratio - x.ratio || x.name.localeCompare(y.name, "uk"));
+}
 
 function renderMatches(selected) {
   const msg = document.getElementById("message");
@@ -22,9 +30,7 @@ function renderMatches(selected) {
   }
   msg.textContent = "";
   const mine = [...selected];
-  const list = PEOPLE.map(p => ({ name: p.name, ...compare(mine, p.tags) }));
-  // від найбільшого відсотка; при однакових — за іменем
-  list.sort((x, y) => y.percent - x.percent || x.name.localeCompare(y.name, "uk"));
+  const list = rankPeople(mine, PEOPLE);
   list.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
@@ -60,7 +66,23 @@ function renderMatches(selected) {
         commonList.appendChild(chip);
       });
     }
-    card.append(head, bar, summary, commonList);
+    const parts = [];
+    if (p.city) parts.push(p.city);
+    if (p.age) parts.push(p.age + " " + ageWord(p.age));
+    const nodes = [head];
+    if (parts.length) {
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = parts.join(" · ");
+      nodes.push(meta);
+    }
+    if (p.about) {
+      const about = document.createElement("p");
+      about.className = "about";
+      about.textContent = p.about;
+      nodes.push(about);
+    }
+    card.append(...nodes, bar, summary, commonList);
     box.appendChild(card);
   });
 }
