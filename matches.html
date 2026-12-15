@@ -255,7 +255,7 @@
 
   /* Якщо інтереси змінили в іншій вкладці або сторінка відкрилася з кешу, список перераховується */
   window.addEventListener("storage", e => {
-    if (e.key === "lifemapInterests") { LM.reloadInterests(); render(); }
+    if (e.key === LM.KEYS.profiles || e.key === LM.KEYS.guest) { LM.reloadInterests(); render(); }
   });
   window.addEventListener("pageshow", () => { LM.reloadInterests(); render(); });
 

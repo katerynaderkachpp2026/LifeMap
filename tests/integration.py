@@ -8,6 +8,16 @@ def check(name, cond, extra=""):
     results.append((bool(cond), name, extra))
     print(("  OK   " if cond else "  FAIL ") + name + (("  -> " + str(extra)) if (extra and not cond) else ""))
 
+
+def profiles_json(page):
+    return json.loads(page.evaluate("localStorage.getItem('lifemapProfiles')") or "{}")
+def current_profile(page):
+    d = profiles_json(page)
+    return d.get("profiles", {}).get(d.get("currentId"))
+def set_interests(page, items):
+    """Задає інтереси через той самий код, що й сайт (LM), тож пишеться у правильний профіль."""
+    page.evaluate("(items)=>{LM.interests.clear(); items.forEach(i=>LM.interests.add(i)); LM.saveInterests();}", items)
+
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     ctx = b.new_context(viewport={"width": 1280, "height": 900})
@@ -52,7 +62,7 @@ with sync_playwright() as pw:
     page.click('button:text("Створити профіль")')
     page.wait_for_load_state()
     check("після створення профілю перехід на «Інтереси»", page.url.endswith("interests.html"), page.url)
-    prof = json.loads(page.evaluate("localStorage.getItem('lifemapProfile')"))
+    prof = current_profile(page)
     check("профіль збережено (ім'я та пошта)", prof.get("firstName") == "Марія" and prof.get("email") == "maria@example.com", prof)
     check("у шапці з'явився аватар з першою літерою «М»", page.inner_text(".mini-avatar") == "М")
     check("у шапці ім'я «Марія»", page.inner_text(".pname") == "Марія")
@@ -113,7 +123,7 @@ with sync_playwright() as pw:
     print("\n5. Збіги, відсотки, сортування")
     page.goto(URL("matches.html"))
     check("без інтересів: підказка «Спершу обери інтереси»", "Спершу обери" in page.inner_text("#matches"))
-    page.evaluate("localStorage.setItem('lifemapInterests', JSON.stringify(['музика','походи','кава','англійська']))")
+    set_interests(page, ['музика','походи','кава','англійська'])
     page.reload()
     names = page.locator(".match .nm strong").all_inner_texts()
     pcts  = [int(x.strip("%")) for x in page.locator(".gauge b").all_inner_texts()]
@@ -151,12 +161,12 @@ with sync_playwright() as pw:
     check("«Скинути фільтр» повертає 6 профілів", page.locator(".match").count() == 6)
 
     # зміна інтересів змінює збіги
-    page.evaluate("localStorage.setItem('lifemapInterests', JSON.stringify(['йога','книги','подорожі']))")
+    set_interests(page, ['йога','книги','подорожі'])
     page.reload()
     first = page.locator(".match .nm strong").first.inner_text()
     check("інші інтереси: першою стає Соломія 100%", first.endswith("Соломія") and page.locator(".gauge b").first.inner_text() == "100%", first)
     check("мало інтересів (<3)? тут 3, підказка схована", page.locator("#fewHint").evaluate("e=>e.classList.contains('hidden')"))
-    page.evaluate("localStorage.setItem('lifemapInterests', JSON.stringify(['йога']))")
+    set_interests(page, ['йога'])
     page.reload()
     check("1 інтерес: показана підказка про неточність", not page.locator("#fewHint").evaluate("e=>e.classList.contains('hidden')"))
 
@@ -214,6 +224,107 @@ with sync_playwright() as pw:
         m.goto(URL(p))
         if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"): over.append(p)
     check("на екрані 390 px немає горизонтальної прокрутки", not over, over)
+
+    # ---------- 9. Збереження інтересів ----------
+    print("\n9. Збереження інтересів і зв'язок із профілем")
+    ctx2 = b.new_context(viewport={"width": 1280, "height": 900})
+    q = ctx2.new_page()
+    qerrs = []
+    q.on("pageerror", lambda e: qerrs.append(str(e)))
+
+    # A. вибір без профілю зберігається
+    q.goto(URL("interests.html"))
+    for t in ["кава", "йога", "джаз"]:
+        q.click(f'.tag:text-is("{t}")')
+    check("A. без профілю: підказка, що профілю ще немає", "Профілю ще немає" in q.inner_text("#saveNote"))
+    check("A. після вибору показано «Збережено о …»", "Збережено о" in q.inner_text("#saveNote"))
+    q.reload()
+    check("A. після оновлення сторінки вибір на місці (3 теги)", q.locator(".tag.on").count() == 3 and q.inner_text("#bigCount") == "3 інтереси")
+
+    # B. створення профілю підхоплює вибір
+    q.goto(URL("home.html"))
+    q.fill("#name", "Олеся"); q.fill("#email", "olesya@example.com")
+    q.click('button:text("Створити профіль")'); q.wait_for_load_state()
+    pr = current_profile(q)
+    check("B. профіль створено, інтереси (3) записані В ПРОФІЛЬ", pr and sorted(pr["interests"]) == sorted(["кава", "йога", "джаз"]), pr)
+    check("B. тимчасове сховище очищено", q.evaluate("localStorage.getItem('lifemapGuestInterests')") is None)
+    check("B. на сторінці інтересів: «збережені у профілі «Олеся»»", "профілі «Олеся»" in q.inner_text("#saveNote"))
+
+    # C. закрити вкладку й відкрити нову: дані на місці
+    q.close()
+    q = ctx2.new_page()
+    q.goto(URL("interests.html"))
+    check("C. нова вкладка: ті самі 3 інтереси вибрані", q.locator(".tag.on").count() == 3)
+    q.goto(URL("mymap.html"))
+    check("C. карта показує 3 вузли і власника «Олеся»", q.locator(".node").count() == 3 and "«Олеся»" in q.inner_text("#owner"))
+
+    # D. оновлення інтересів
+    q.goto(URL("interests.html"))
+    q.click('.tag:text-is("джаз")')       # зняти
+    q.click('.tag:text-is("футбол")')     # додати
+    pr = current_profile(q)
+    check("D. зміни записані в профіль одразу (без перезавантаження)", sorted(pr["interests"]) == sorted(["кава", "йога", "футбол"]), pr["interests"])
+    q.reload()
+    check("D. після оновлення видно змінений вибір", q.locator('.tag.on:text-is("футбол")').count() == 1 and q.locator('.tag.on:text-is("джаз")').count() == 0)
+    q.click("#clearBtn")
+    check("D. «Очистити вибір» теж зберігається", current_profile(q)["interests"] == [])
+    q.click('.tag:text-is("кава")'); q.click('.tag:text-is("йога")')
+
+    # E. два профілі: у кожного свої інтереси
+    q.goto(URL("profile.html"))
+    q.click("#newProfileBtn")
+    check("E. новий профіль: форма порожня", q.input_value("#firstName") == "")
+    q.fill("#firstName", "Данило"); q.fill("#email", "danylo@example.com"); q.fill("#age", "25"); q.fill("#city", "Одеса")
+    q.click("#saveBtn")
+    check("E. тепер у списку 2 профілі", q.locator("#profileList .tag-row").count() == 2)
+    check("E. у нового профілю інтересів немає (не успадкував чужі)", current_profile(q)["interests"] == [], current_profile(q)["interests"])
+    q.goto(URL("interests.html"))
+    for t in ["футбол", "біг"]:
+        q.click(f'.tag:text-is("{t}")')
+    q.goto(URL("matches.html"))
+    first_d = q.locator(".match .nm strong").first.inner_text()
+    check("E. збіги рахуються за інтересами Данила (Андрій має футбол)", "Андрій" in [re.sub(r"^№\d+", "", n) for n in q.locator(".match .nm strong").all_inner_texts()][:2], first_d)
+    q.goto(URL("profile.html"))
+    q.click('#profileList .tag-row:has-text("Олеся") button')
+    check("E. перемикання на Олесю: форма і шапка змінились", q.input_value("#firstName") == "Олеся" and q.inner_text(".pname") == "Олеся")
+    q.goto(URL("interests.html"))
+    check("E. інтереси Олесі на місці (кава, йога) і не змішались з Данилом",
+          q.locator(".tag.on").count() == 2 and q.locator('.tag.on:text-is("кава")').count() == 1 and q.locator('.tag.on:text-is("футбол")').count() == 0)
+    d = profiles_json(q)["profiles"]
+    byname = {v["firstName"]: sorted(v["interests"]) for v in d.values()}
+    check("E. у сховищі: Олеся = [кава, йога], Данило = [біг, футбол]", byname == {"Олеся": sorted(["кава", "йога"]), "Данило": sorted(["біг", "футбол"])}, byname)
+
+    # F. видалення профілю видаляє його інтереси, а чужі лишаються
+    q.goto(URL("profile.html"))
+    q.once("dialog", lambda dlg: dlg.accept())
+    q.click("#deleteBtn")
+    d = profiles_json(q)["profiles"]
+    check("F. видалено Олесю: лишився лише Данило зі своїми інтересами", [v["firstName"] for v in d.values()] == ["Данило"] and sorted(list(d.values())[0]["interests"]) == sorted(["біг", "футбол"]), d)
+    q.goto(URL("interests.html"))
+    check("F. після видалення активний профіль Данила з його вибором", q.locator(".tag.on").count() == 2)
+
+    # G. дані зі старого формату переносяться
+    ctx3 = b.new_context(); g = ctx3.new_page()
+    g.goto(URL("home.html"))
+    g.evaluate("""()=>{localStorage.clear();
+        localStorage.setItem('lifemapProfile', JSON.stringify({firstName:'Стара', email:'old@example.com', age:30, city:'Київ'}));
+        localStorage.setItem('lifemapInterests', JSON.stringify(['музика','кава']));}""")
+    g.goto(URL("interests.html"))
+    mp = current_profile(g)
+    check("G. старі дані перенесені в новий профіль з інтересами", mp and mp["firstName"] == "Стара" and sorted(mp["interests"]) == ["кава", "музика"], mp)
+    check("G. старі ключі прибрані", g.evaluate("localStorage.getItem('lifemapProfile')") is None and g.evaluate("localStorage.getItem('lifemapInterests')") is None)
+
+    # H. пошкоджені дані не ламають сайт
+    g.evaluate("localStorage.setItem('lifemapProfiles', '{{bad json')")
+    gerrs = []
+    g.on("pageerror", lambda e: gerrs.append(str(e)))
+    g.goto(URL("interests.html"))
+    check("H. пошкоджене сховище: сторінка працює, нічого не вибрано, без помилок", g.locator(".tag.on").count() == 0 and not gerrs, gerrs)
+    g.evaluate("localStorage.setItem('lifemapProfiles', JSON.stringify({version:2,currentId:'x',profiles:{x:{id:'x',firstName:'Тест',interests:['кава','вигаданий-тег',42]}}}))")
+    g.goto(URL("interests.html"))
+    check("I. невідомі теги у сховищі ігноруються (лишається лише «кава»)", g.locator(".tag.on").count() == 1 and g.locator('.tag.on:text-is("кава")').count() == 1)
+    check("9. помилок JavaScript немає", not qerrs and not gerrs, (qerrs, gerrs))
+
     b.close()
 
 ok = sum(1 for r in results if r[0]); bad = [r for r in results if not r[0]]
