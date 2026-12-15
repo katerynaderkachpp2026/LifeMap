@@ -37,6 +37,7 @@
         </div>
       </div>
       <p class="map-note">Кожна точка — один із твоїх вибраних інтересів.</p>
+      <p class="map-note" id="owner"></p>
     </section>
 
     <div class="stack">
@@ -71,6 +72,10 @@
     const list = LM.orderedInterests();
     const n = list.length;
 
+    const prof = LM.loadProfile();
+    $("owner").textContent = prof && prof.firstName
+      ? "Карта збережена у профілі «" + prof.firstName + "»."
+      : "Профілю ще немає, карта збережена на цьому пристрої.";
     $("mapTitle").textContent = "Твої " + n + " " + LM.plural(n, ["інтерес", "інтереси", "інтересів"]);
     $("countBadge").textContent = n;
     $("empty").classList.toggle("hidden", n > 0);

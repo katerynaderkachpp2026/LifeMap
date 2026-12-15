@@ -28,6 +28,7 @@
       <div class="chips" id="chips"></div>
       <button class="btn block" id="createBtn" type="button">Створити мою карту →</button>
       <p style="margin:12px 0 0"><button class="link" id="clearBtn" type="button">Очистити вибір</button></p>
+      <p class="note" id="saveNote" role="status" aria-live="polite"></p>
     </aside>
   </div>
 
@@ -41,9 +42,16 @@
   LM.chrome("interests", "КРОК 1");
   const $ = id => document.getElementById(id);
 
+  let savedAt = "";   // час останнього збереження в цій сесії
+
+  function stamp() {
+    const d = new Date();
+    savedAt = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
   function toggle(item) {
     if (LM.interests.has(item)) LM.interests.delete(item); else LM.interests.add(item);
-    LM.saveInterests();
+    LM.saveInterests();       // кожна зміна одразу зберігається в профілі
+    stamp();
     render();
   }
 
@@ -92,6 +100,13 @@
       chips.appendChild(c);
     });
     $("createBtn").disabled = n === 0;
+
+    /* куди збережено вибір */
+    const p = LM.loadProfile();
+    $("saveNote").textContent = (p && p.firstName
+      ? "Інтереси збережені у профілі «" + p.firstName + "»."
+      : "Профілю ще немає. Вибір збережено на цьому пристрої й додасться до профілю, коли ти його створиш.")
+      + (savedAt ? " Збережено о " + savedAt + " ✓" : "");
   }
 
   $("createBtn").addEventListener("click", () => {
@@ -101,6 +116,7 @@
   $("clearBtn").addEventListener("click", () => {
     LM.interests.clear();
     LM.saveInterests();
+    stamp();
     render();
   });
 

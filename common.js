@@ -43,23 +43,121 @@
       items: ["походи", "кава", "документалки", "кемпінг"] }
   ];
 
-  const PROFILE_KEY = "lifemapProfile";
-  const INTERESTS_KEY = "lifemapInterests";
+  /* ===== ЗБЕРЕЖЕННЯ: профілі та їхні інтереси =====
+     Усе лежить в одному записі localStorage "lifemapProfiles":
+       { version: 2, currentId: "p1", profiles: { p1: { id, firstName, ..., interests: [...] } } }
+     Інтереси зберігаються ВСЕРЕДИНІ профілю, тому кожен профіль має власний набір.
+     Якщо профілю ще немає, вибір тимчасово лежить у "lifemapGuestInterests"
+     і переноситься в профіль, щойно його створено. */
+  const KEYS = {
+    profiles: "lifemapProfiles",
+    guest: "lifemapGuestInterests",
+    oldProfile: "lifemapProfile",      // стара версія (до v2), лише для перенесення
+    oldInterests: "lifemapInterests"   // стара версія (до v2), лише для перенесення
+  };
+  const KNOWN = new Set(CATEGORIES.flatMap(c => c.items));
 
-  function loadProfile() {
-    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
+  function newId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function readStore() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEYS.profiles)); } catch (e) {}
+    if (!s || typeof s !== "object" || !s.profiles || typeof s.profiles !== "object") {
+      s = { version: 2, currentId: null, profiles: {} };
+    }
+    return s;
   }
-  function saveProfile(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
-  function deleteProfile() { localStorage.removeItem(PROFILE_KEY); }
+  function writeStore(s) { localStorage.setItem(KEYS.profiles, JSON.stringify(s)); }
+  function readGuest() {
+    try { const a = JSON.parse(localStorage.getItem(KEYS.guest)); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
 
-  function loadInterests() {
-    try {
-      const a = JSON.parse(localStorage.getItem(INTERESTS_KEY));
-      return new Set(Array.isArray(a) ? a : []);
-    } catch (e) { return new Set(); }
+  /* Перенесення даних зі старого формату (один профіль + окремий список інтересів) */
+  (function migrate() {
+    if (localStorage.getItem(KEYS.profiles)) return;
+    let oldP = null, oldI = null;
+    try { oldP = JSON.parse(localStorage.getItem(KEYS.oldProfile)); } catch (e) {}
+    try { oldI = JSON.parse(localStorage.getItem(KEYS.oldInterests)); } catch (e) {}
+    const list = Array.isArray(oldI) ? oldI : [];
+    if (oldP && oldP.firstName) {
+      const id = newId(), s = { version: 2, currentId: id, profiles: {} };
+      s.profiles[id] = Object.assign({}, oldP, { id: id, interests: list, createdAt: Date.now(), updatedAt: Date.now() });
+      writeStore(s);
+    } else if (list.length) {
+      localStorage.setItem(KEYS.guest, JSON.stringify(list));
+    }
+    localStorage.removeItem(KEYS.oldProfile);
+    localStorage.removeItem(KEYS.oldInterests);
+  })();
+
+  /* --- профілі --- */
+  function currentProfile() {
+    const s = readStore();
+    return s.currentId && s.profiles[s.currentId] ? s.profiles[s.currentId] : null;
   }
-  const interests = loadInterests();
-  function saveInterests() { localStorage.setItem(INTERESTS_KEY, JSON.stringify([...interests])); }
+  function loadProfile() { return currentProfile(); }
+  function listProfiles() {
+    return Object.values(readStore().profiles).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  }
+  /* Зберігає дані профілю (ім'я, пошту тощо). Якщо поточного профілю немає, створює новий
+     і переносить у нього вибір інтересів, зроблений до створення профілю. */
+  function saveProfile(values) {
+    const s = readStore();
+    let p = s.currentId && s.profiles[s.currentId];
+    if (!p) {
+      p = { id: newId(), interests: readGuest(), createdAt: Date.now() };
+      localStorage.removeItem(KEYS.guest);
+      s.currentId = p.id;
+    }
+    p = Object.assign({}, p, values, { id: p.id, interests: p.interests || [], updatedAt: Date.now() });
+    s.profiles[p.id] = p;
+    writeStore(s);
+    syncInterests();
+    return p;
+  }
+  function deleteProfile() {
+    const s = readStore();
+    if (s.currentId) delete s.profiles[s.currentId];
+    const rest = Object.keys(s.profiles);
+    s.currentId = rest.length ? rest[0] : null;
+    writeStore(s);
+    syncInterests();
+  }
+  function switchProfile(id) {
+    const s = readStore();
+    if (!s.profiles[id]) return false;
+    s.currentId = id;
+    writeStore(s);
+    syncInterests();
+    return true;
+  }
+  /* Починає створення ще одного профілю: поточний не видаляється, а нова форма порожня */
+  function startNewProfile() {
+    const s = readStore();
+    s.currentId = null;
+    writeStore(s);
+    localStorage.removeItem(KEYS.guest);
+    syncInterests();
+  }
+
+  /* --- інтереси поточного профілю --- */
+  const interests = new Set();
+  function syncInterests() {
+    const p = currentProfile();
+    const list = p ? (Array.isArray(p.interests) ? p.interests : []) : readGuest();
+    interests.clear();
+    list.filter(i => KNOWN.has(i)).forEach(i => interests.add(i));
+  }
+  /* Записує поточний вибір у профіль (або в тимчасове сховище, якщо профілю ще немає) */
+  function saveInterests() {
+    const list = [...interests];
+    const s = readStore();
+    const p = s.currentId && s.profiles[s.currentId];
+    if (p) { p.interests = list; p.updatedAt = Date.now(); writeStore(s); }
+    else localStorage.setItem(KEYS.guest, JSON.stringify(list));
+  }
+  function reloadInterests() { syncInterests(); }
+  syncInterests();
 
   function catOf(item) {
     const c = CATEGORIES.find(c => c.items.includes(item));
@@ -108,13 +206,6 @@
     return 1 + list.filter(m => m.percent > match.percent).length;
   }
 
-  /* Перечитати вибір інтересів зі сховища (якщо його змінили на іншій сторінці) */
-  function reloadInterests() {
-    const fresh = loadInterests();
-    interests.clear();
-    fresh.forEach(i => interests.add(i));
-  }
-
   /* Порівнює мої інтереси з кожним профілем і повертає список із відсотками */
   function findMatches(mine, profiles) {
     return profiles.map(p => {
@@ -144,7 +235,9 @@
   }
 
   /* Шапка і підвал (однакові на всіх сторінках) */
+  let lastChrome = ["", ""];
   function chrome(active, stepText) {
+    if (arguments.length === 0) { active = lastChrome[0]; stepText = lastChrome[1]; } else { lastChrome = [active, stepText]; }
     const links = [
       ["home", "home.html", "Головна"],
       ["interests", "interests.html", "Інтереси"],
@@ -184,6 +277,6 @@
 
   window.LM = {
     CATEGORIES, SAMPLES, interests, saveInterests, orderedInterests, catOf,
-    loadProfile, saveProfile, deleteProfile, plural, compat, findMatches, sortMatches, compareMatches, rankOf, reloadInterests, icon, LOGO, toast, chrome
+    KEYS, loadProfile, saveProfile, deleteProfile, listProfiles, switchProfile, startNewProfile, plural, compat, findMatches, sortMatches, compareMatches, rankOf, reloadInterests, icon, LOGO, toast, chrome
   };
 })();
