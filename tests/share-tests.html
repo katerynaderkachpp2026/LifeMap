@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тести посилань профілю LifeMap</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; line-height: 1.5; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; vertical-align: top; word-break: break-word; }
+    .pass { color: #15803d; font-weight: bold; }
+    .fail { color: #b91c1c; font-weight: bold; }
+    #summary { font-size: 20px; font-weight: bold; margin: 12px 0; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Тести посилань профілю (PB-11)</h1>
+  <p>Перевіряємо створення й читання посилання, унікальність та захист від пошкоджених посилань.</p>
+  <div id="summary"></div>
+  <div class="table-wrap"><table id="t"><tr><th>Перевірка</th><th>Очікується</th><th>Отримано</th><th>Результат</th></tr></table></div>
+
+  <script src="../src/data.js"></script>
+  <script src="../src/storage.js"></script>
+  <script src="../src/share.js"></script>
+  <script>
+    let passed = 0, total = 0;
+    function row(name, expected, got) {
+      const ok = JSON.stringify(expected) === JSON.stringify(got);
+      total++; if (ok) passed++;
+      const tr = document.createElement("tr");
+      [name, JSON.stringify(expected), JSON.stringify(got)].forEach(t => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+      const r = document.createElement("td"); r.textContent = ok ? "ПРОЙДЕНО" : "ПОМИЛКА"; r.className = ok ? "pass" : "fail"; tr.appendChild(r);
+      document.getElementById("t").appendChild(tr);
+    }
+    const base = { id: "0123456789abcdef", name: "Дарія", tags: ["музика", "кава", "походи"], weights: { музика: 3, кава: 2 },
+                   info: { city: "Львів", age: 19, about: "Люблю каву та походи." } };
+    const back = decodeProfile(encodeProfile(base));
+
+    row("Створення й читання посилання повертає той самий профіль", base, back);
+    row("Посилання не містить електронної пошти й службових полів", false, /email|пошта/i.test(fromBase64Url(encodeProfile(base))));
+    row("Кирилиця, лапки, переноси рядків і емодзі в описі зберігаються",
+        "О «так» \"так\" \n 😀 <b>x</b>",
+        decodeProfile(encodeProfile({ ...base, info: { city: "Львів", age: 19, about: "О «так» \"так\" \n 😀 <b>x</b>" } })).info.about);
+    row("Однакові дані з різним id дають різні посилання", true,
+        encodeProfile(base) !== encodeProfile({ ...base, id: "fedcba9876543210" }));
+    row("Той самий профіль завжди дає те саме посилання", true, encodeProfile(base) === encodeProfile(base));
+    row("Код профілю має 16 символів (a-f, 0-9)", true, /^[a-f0-9]{16}$/.test(newId()));
+    row("100 нових кодів різні", 100, new Set(Array.from({ length: 100 }, newId)).size);
+    row("Невідомі теги з посилання відкидаються", ["музика"],
+        decodeProfile(toBase64Url(JSON.stringify({ v: 1, id: base.id, n: "А", c: "", a: "", b: "", t: ["музика", "невідомий"], w: {} }))).tags);
+    row("Некоректна вага (99) відкидається", {},
+        decodeProfile(toBase64Url(JSON.stringify({ v: 1, id: base.id, n: "А", c: "", a: "", b: "", t: ["музика"], w: { музика: 99 } }))).weights);
+    row("Вік поза 14-100 відкидається", "",
+        decodeProfile(toBase64Url(JSON.stringify({ v: 1, id: base.id, n: "А", c: "", a: 7, b: "", t: [], w: {} }))).info.age);
+    row("Сміття замість посилання повертає null", null, decodeProfile("!!!"));
+    row("Порожній текст повертає null", null, decodeProfile(""));
+    row("Обрізане посилання повертає null", null, decodeProfile(encodeProfile(base).slice(0, 20)));
+    row("Не JSON повертає null", null, decodeProfile(toBase64Url("не json")));
+    row("Невідома версія повертає null", null, decodeProfile(toBase64Url(JSON.stringify({ v: 2, id: base.id, n: "А", t: [] }))));
+    row("Без імені повертає null", null, decodeProfile(toBase64Url(JSON.stringify({ v: 1, id: base.id, n: "  ", t: [] }))));
+    row("Без коду профілю повертає null", null, decodeProfile(toBase64Url(JSON.stringify({ v: 1, n: "А", t: [] }))));
+    row("Надто довге посилання повертає null", null, decodeProfile("a".repeat(4001)));
+    row("Розпізнавання адреси: звичайний якір не є посиланням профілю", "none", sharedFromHash("#profile").state);
+    row("Розпізнавання адреси: правильне посилання", "ok", sharedFromHash("#share=" + encodeProfile(base)).state);
+    row("Розпізнавання адреси: пошкоджене посилання", "invalid", sharedFromHash("#share=abc").state);
+
+    const s = document.getElementById("summary");
+    s.textContent = "Пройдено " + passed + " з " + total;
+    s.className = passed === total ? "pass" : "fail";
+  </script>
+</body>
+</html>

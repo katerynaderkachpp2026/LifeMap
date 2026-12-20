@@ -29,6 +29,31 @@
   <p id="heroProfile" class="hero-profile"></p>
 </section>
 <main>
+  <section id="shared" class="shared" hidden aria-live="polite">
+    <h2>Профіль, яким з тобою поділились</h2>
+    <p id="shError" class="error" hidden></p>
+    <div id="shBody" class="profile-card">
+      <div id="shAvatar" class="avatar" aria-hidden="true"></div>
+      <div class="profile-main">
+        <h3 id="shName"></h3>
+        <p id="shMeta" class="meta"></p>
+        <h4>Про мене</h4>
+        <p id="shAbout" class="about"></p>
+        <h4>Інтереси</h4>
+        <div id="shMap"></div>
+        <h4>Сумісність із тобою</h4>
+        <p id="shMatch" class="about"></p>
+        <div id="shCommon"></div>
+        <div class="form-actions">
+          <button id="shCreate" class="btn" type="button">Створити свій профіль</button>
+          <button id="shClose" class="btn secondary" type="button">Закрити перегляд</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions" id="shErrorActions" hidden>
+      <button id="shClose2" class="btn secondary" type="button">Закрити</button>
+    </div>
+  </section>
   <section id="profile">
     <h2>Мій профіль</h2>
     <div class="profile-bar">
@@ -48,7 +73,20 @@
         <p id="pcAbout" class="about"></p>
         <p id="pcInterests" class="meta"></p>
         <button id="editProfile" class="btn" type="button">Редагувати профіль</button>
+        <button id="shareProfile" class="btn secondary" type="button">Поділитися профілем</button>
       </div>
+    </div>
+    <div id="sharePanel" class="share-panel" hidden>
+      <h3>Поділитися профілем</h3>
+      <p class="meta">Посилання містить ім'я, місто, вік, опис та інтереси цього профілю (без електронної пошти). Кожен профіль має власний унікальний код.</p>
+      <label for="shareLink">Посилання на профіль</label>
+      <input id="shareLink" type="text" readonly>
+      <div class="form-actions">
+        <button id="copyLink" class="btn" type="button">Копіювати посилання</button>
+        <button id="closeShare" class="btn secondary" type="button">Закрити</button>
+      </div>
+      <p id="shareStatus" class="status" role="status"></p>
+      <p class="meta">Щоб інші люди могли відкрити посилання, сайт має бути опублікований в інтернеті (наприклад, GitHub Pages). Адреса 127.0.0.1 працює лише на цьому комп'ютері.</p>
     </div>
     <form id="profileForm" class="profile-form" hidden novalidate>
       <h3>Редагування профілю</h3>
@@ -91,6 +129,7 @@
 <script src="src/tags.js"></script>
 <script src="src/lifemap.js"></script>
 <script src="src/match.js"></script>
+<script src="src/share.js"></script>
 <script src="src/nav.js"></script>
 <script src="src/main.js"></script>
 </body>
