@@ -1,0 +1,98 @@
+/* ===== LifeMap: тема за дизайном із Figma =====
+   Підключається ПІСЛЯ src/style.css і лише змінює вигляд (кольори, шрифт, картки, кнопки).
+   Розмітку, скрипти й назви класів не змінює. Щоб повернути старий вигляд, видаліть рядок
+   <link rel="stylesheet" href="src/theme.css"> з index.html. */
+:root {
+  --p: #5b2fd6; --p-dark: #4a24b8; --soft: #efeafd; --soft2: #f6f3ff; --bg: #f6f3fe;
+  --line: #e4dcf8; --ink: #16132e; --muted: #5d5977; --err: #b42318;
+}
+
+body { font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+h1, h2, h3 { letter-spacing: -0.02em; }
+:focus-visible { outline: 3px solid var(--p); outline-offset: 2px; }
+
+/* ---------- Меню ---------- */
+nav { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 24px; }
+nav a { color: var(--ink); }
+nav a:hover { text-decoration: none; }
+nav .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+.nav-links a { border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.nav-links a:hover { background: var(--soft2); }
+/* підсвічується розділ, який зараз відкрито (за #хешем в адресі) */
+html:not(:has(:target)) .nav-links a[href="#home"],
+html:has(#home:target) .nav-links a[href="#home"],
+html:has(#profile:target) .nav-links a[href="#profile"],
+html:has(#interests:target) .nav-links a[href="#interests"],
+html:has(#lifemap:target) .nav-links a[href="#lifemap"],
+html:has(#matches:target) .nav-links a[href="#matches"] { background: var(--soft); color: var(--p); font-weight: 600; }
+.menu-toggle { color: var(--ink); border-color: var(--line); background: #fff; }
+
+/* ---------- Головний блок ---------- */
+.hero { max-width: 900px; margin: 16px auto 24px; border-radius: 24px; color: var(--ink); padding: 56px 24px;
+        background: linear-gradient(135deg, #ece6fd, #e9e2fc); }
+.hero h1 { font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; }
+.lead { font-size: 20px; font-weight: 600; color: var(--p); }
+.intro { color: #3d3860; opacity: 1; }
+.hero-profile { color: var(--muted); opacity: 1; }
+
+/* ---------- Кнопки ---------- */
+.btn { background: var(--p); color: #fff; border: 1px solid var(--p); border-radius: 10px; font-weight: 600; font-size: 14px; font-family: inherit; }
+.btn:hover { background: var(--p-dark); }
+.btn.secondary { background: #fff; color: var(--p); border: 1px solid var(--line); }
+.btn.secondary:hover { background: var(--soft2); }
+
+/* ---------- Розділи-картки ---------- */
+main { max-width: 900px; }
+main section { border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+main section h2 { margin-top: 0; }
+.status { color: var(--p); }
+.meta, .summary { color: var(--muted); }
+
+/* ---------- Поля форм ---------- */
+.profile-bar select, .profile-bar input, .profile-form input, .profile-form textarea, select.level {
+  border: 1px solid var(--line); background: #faf9ff; border-radius: 10px; color: var(--ink); font-family: inherit; }
+.profile-bar select:focus, .profile-bar input:focus, .profile-form input:focus, .profile-form textarea:focus, select.level:focus {
+  outline: none; border-color: var(--p); background: #fff; box-shadow: 0 0 0 3px var(--soft); }
+.profile-form label { font-size: 12px; }
+.error { color: var(--err); }
+
+/* ---------- Профіль ---------- */
+.profile-card { background: var(--soft2); border: 1px solid var(--line); border-radius: 16px; }
+.avatar { background: var(--p); }
+.profile-form { background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+
+/* ---------- Вкладки та теги ---------- */
+.tab { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-family: inherit; }
+.tab:hover { background: var(--soft2); }
+.tab.active { background: var(--p); border-color: var(--p); color: #fff; }
+.tag { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 14px; font-family: inherit; gap: 4px; }
+.tag:hover { background: var(--soft2); }
+.tag.active { background: var(--soft); color: var(--p); font-weight: 600; border-color: #cbbcf6; }
+.tag.active::before { content: "✓"; font-size: 12px; }
+
+/* ---------- Карта LifeMap ---------- */
+.chip { background: var(--soft); color: var(--p); font-weight: 600; border: 1px solid transparent; }
+button.chip:hover { background: #e3dafc; }
+.chip[data-level="2"] { background: #ddd2fb; }
+.chip[data-level="3"] { background: #cbbcf6; }
+.chip.common { background: var(--soft); border: 1px solid #cbbcf6; color: var(--p); }
+.chip.common[data-level="2"], .chip.common[data-level="3"] { background: var(--p); border-color: var(--p); color: #fff; }
+
+/* ---------- Збіги ---------- */
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.card:first-of-type { border-color: var(--p); box-shadow: 0 0 0 1px var(--p); }
+.card-head { align-items: center; }
+.card-head strong { font-size: 17px; }
+.percent { background: var(--soft); color: var(--p); border-radius: 10px; padding: 4px 12px; font-weight: 800; font-size: 18px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; }
+.bar span { background: var(--p); }
+
+/* ---------- Телефон ---------- */
+@media (max-width: 700px) {
+  nav { padding: 8px 14px; }
+  .nav-links a { border-top: 1px solid var(--line); border-radius: 0; }
+  .hero { margin: 10px; padding: 36px 16px; }
+}
+@media (max-width: 600px) {
+  main section { padding: 16px; }
+}
