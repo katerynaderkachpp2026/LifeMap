@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Life Map: твоя карта інтересів.">
+<title>Life Map — Моя Life Map</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div id="site-header"></div>
+
+<main class="container" id="main">
+  <div class="page-head left">
+    <div class="eyebrow">2. Твоя карта</div>
+    <h1>Моя Life Map</h1>
+    <p>Твої інтереси в одному місці. Саме вони допомагають знайти людей зі схожими захопленнями.</p>
+  </div>
+
+  <div class="map-layout">
+    <section class="map-card">
+      <div class="eyebrow" style="font-size:10px">Карта інтересів</div>
+      <h3 id="mapTitle"></h3>
+      <div class="map-stage" id="stage">
+        <div class="ring" style="width:30%"></div>
+        <div class="ring" style="width:52%"></div>
+        <div class="ring" style="width:76%"></div>
+        <div class="ring" style="width:100%"></div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" id="lines"></svg>
+        <div class="center" id="center"></div>
+        <div class="center-label">Ти</div>
+        <div id="nodes"></div>
+        <div class="map-empty hidden" id="empty">
+          <span>Твоя карта порожня. Обери інтереси, щоб вони з'явилися тут.</span>
+          <a class="btn" href="interests.html">Обрати інтереси →</a>
+        </div>
+      </div>
+      <p class="map-note">Кожна точка — один із твоїх вибраних інтересів.</p>
+      <p class="map-note" id="owner"></p>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <div class="tags-head"><h3>Твої теги</h3><span class="count-badge" id="countBadge"></span></div>
+        <div class="tag-list" id="tagList"></div>
+        <a class="btn outline block" href="interests.html">Редагувати інтереси</a>
+      </section>
+      <section class="who">
+        <h4>Хто має такі самі інтереси?</h4>
+        <a class="btn block" href="matches.html">Дивитися збіги →</a>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="common.js"></script>
+<script>
+  LM.chrome("mymap", "КРОК 2");
+  const $ = id => document.getElementById(id);
+  $("center").innerHTML = LM.LOGO.replace('width="16" height="16"', 'width="26" height="26"');
+
+  function remove(item) {
+    LM.interests.delete(item);
+    LM.saveInterests();
+    render();
+  }
+
+  function render() {
+    const list = LM.orderedInterests();
+    const n = list.length;
+
+    const prof = LM.loadProfile();
+    $("owner").textContent = prof && prof.firstName
+      ? "Карта збережена у профілі «" + prof.firstName + "»."
+      : "Профілю ще немає, карта збережена на цьому пристрої.";
+    $("mapTitle").textContent = "Твої " + n + " " + LM.plural(n, ["інтерес", "інтереси", "інтересів"]);
+    $("countBadge").textContent = n;
+    $("empty").classList.toggle("hidden", n > 0);
+
+    /* вузли та лінії */
+    const nodes = $("nodes"), lines = $("lines");
+    nodes.innerHTML = "";
+    lines.innerHTML = "";
+    const stage = $("stage");
+    list.forEach((item, i) => {
+      // перший вузол зверху ліворуч, далі по колу
+      const angle = (-135 + i * 360 / n) * Math.PI / 180;
+      // при великій кількості тегів чергуємо два кола, щоб вони не злипалися
+      const k = n > 8 ? (i % 2 ? 1 : 0.62) : 1;
+      let x = 50 + Math.cos(angle) * 33 * k;
+      let y = 50 + Math.sin(angle) * 33 * k;
+
+      const el = document.createElement("div");
+      el.className = "node";
+      const num = document.createElement("b");
+      num.textContent = String(i + 1).padStart(2, "0");
+      const label = document.createElement("span");
+      label.textContent = item;
+      el.append(num, label);
+      el.style.left = x + "%";
+      el.style.top = y + "%";
+      nodes.appendChild(el);
+
+      // не даємо підпису вийти за межі карти (ширина залежить від тексту)
+      const sw = stage.clientWidth, sh = stage.clientHeight;
+      if (sw && sh) {
+        const px = Math.max(el.offsetWidth / 2 + 4, Math.min(sw - el.offsetWidth / 2 - 4, x / 100 * sw));
+        const py = Math.max(el.offsetHeight / 2 + 4, Math.min(sh - el.offsetHeight / 2 - 4, y / 100 * sh));
+        x = px / sw * 100; y = py / sh * 100;
+        el.style.left = x + "%";
+        el.style.top = y + "%";
+      }
+
+      const mx = (50 + x) / 2 + (y - 50) * 0.12;
+      const my = (50 + y) / 2 - (x - 50) * 0.12;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M50 50 Q " + mx + " " + my + " " + x + " " + y);
+      lines.appendChild(path);
+    });
+
+    /* список тегів справа */
+    const tl = $("tagList");
+    tl.innerHTML = "";
+    list.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "tag-row";
+      const info = document.createElement("div");
+      const s = document.createElement("strong"); s.textContent = item;
+      const sm = document.createElement("small"); sm.textContent = LM.catOf(item);
+      info.append(s, sm);
+      const x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "×";
+      x.setAttribute("aria-label", "Прибрати: " + item);
+      x.addEventListener("click", () => remove(item));
+      row.append(info, x);
+      tl.appendChild(row);
+    });
+    if (!n) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = "Тегів ще немає.";
+      tl.appendChild(p);
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
