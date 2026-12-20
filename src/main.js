@@ -9,6 +9,7 @@ function toggle(tag) {
 
 function switchProfile(name) {
   closeProfileForm();
+  closeSharePanel();
   data.current = name;
   selected = new Set(currentProfile(data).tags);
   update('Відкрито профіль: ' + name);
@@ -32,6 +33,7 @@ function render(message) {
   const weights = currentProfile(data).weights;
   renderLifeMap(selected, toggle, weights, setLevel);
   renderMatches(selected, weights);
+  renderShared();
   setStatus(message || '');
 }
 
@@ -46,6 +48,7 @@ function update(message) {
 
 function createProfile() {
   closeProfileForm();
+  closeSharePanel();
   const input = document.getElementById('newProfile');
   const error = addProfile(data, input.value);
   if (error) { setStatus(error); return; }
@@ -62,6 +65,7 @@ document.getElementById('newProfile').addEventListener('keydown', e => {
 
 document.getElementById('deleteProfile').onclick = () => {
   closeProfileForm();
+  closeSharePanel();
   const name = data.current;
   if (!confirm('Видалити профіль «' + name + '» разом з його інтересами?')) return;
   const error = removeProfile(data, name);
@@ -80,6 +84,7 @@ document.getElementById('clear').onclick = () => {
 window.addEventListener('storage', e => {
   if (e.key !== STORAGE_KEY && e.key !== null) return;
   closeProfileForm();
+  closeSharePanel();
   data = loadData();
   selected = new Set(currentProfile(data).tags);
   render('Дані оновлено з іншої вкладки');
@@ -127,8 +132,65 @@ profileForm.addEventListener('submit', e => {
   });
   if (error) { document.getElementById('pfError').textContent = error; return; }
   closeProfileForm();
+  closeSharePanel();
   update('Профіль збережено');
   document.getElementById('editProfile').focus();
 });
 
+// ----- Поділитися профілем (PB-11) -----
+let shared = sharedFromHash(location.hash);
+
+function renderShared() {
+  renderSharedView(shared, currentProfile(data));
+}
+
+function closeSharePanel() {
+  document.getElementById('sharePanel').hidden = true;
+  document.getElementById('shareStatus').textContent = '';
+}
+
+document.getElementById('shareProfile').onclick = () => {
+  const input = document.getElementById('shareLink');
+  input.value = shareUrl(currentProfile(data));
+  document.getElementById('shareStatus').textContent = '';
+  document.getElementById('sharePanel').hidden = false;
+  input.focus();
+  input.select();
+};
+
+document.getElementById('copyLink').onclick = async () => {
+  const input = document.getElementById('shareLink');
+  const ok = await copyText(input.value, input);
+  document.getElementById('shareStatus').textContent = ok
+    ? 'Посилання скопійовано. Надішли його друзям.'
+    : 'Не вдалося скопіювати автоматично: посилання виділено, натисни Ctrl + C.';
+};
+
+document.getElementById('closeShare').onclick = () => {
+  closeSharePanel();
+  document.getElementById('shareProfile').focus();
+};
+
+function closeSharedView() {
+  shared = { state: 'none', profile: null };
+  history.replaceState(null, '', location.pathname + location.search);   // прибираємо #share=... з адреси
+  renderShared();
+}
+document.getElementById('shClose').onclick = closeSharedView;
+document.getElementById('shClose2').onclick = closeSharedView;
+document.getElementById('shCreate').onclick = () => {
+  closeSharedView();
+  location.hash = '#profile';
+};
+
+// Нове посилання профілю, відкрите на цій самій сторінці, оновлює перегляд
+window.addEventListener('hashchange', () => {
+  const next = sharedFromHash(location.hash);
+  if (next.state === 'none') return;      // звичайні якорі меню не закривають перегляд
+  shared = next;
+  renderShared();
+  document.getElementById('shared').scrollIntoView();
+});
+
 update();
+if (shared.state !== 'none') document.getElementById('shared').scrollIntoView();

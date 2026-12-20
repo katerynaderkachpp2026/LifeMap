@@ -22,6 +22,17 @@ function cleanWeights(weights, tags) {
   return result;
 }
 
+// Унікальний код профілю (16 символів), потрібен для унікального посилання (PB-11)
+function newId() {
+  const bytes = new Uint8Array(8);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cleanId(id) {
+  return typeof id === "string" && /^[a-f0-9]{16}$/.test(id) ? id : newId();
+}
+
 function emptyInfo() {
   return { city: "", age: "", about: "" };
 }
@@ -36,7 +47,7 @@ function cleanInfo(info) {
 }
 
 function emptyData() {
-  return { current: DEFAULT_PROFILE, profiles: [{ name: DEFAULT_PROFILE, tags: [], weights: {}, info: emptyInfo() }] };
+  return { current: DEFAULT_PROFILE, profiles: [{ id: newId(), name: DEFAULT_PROFILE, tags: [], weights: {}, info: emptyInfo() }] };
 }
 
 // Завантаження: якщо даних немає або вони пошкоджені, повертаємо порожній стан
@@ -48,8 +59,10 @@ function loadData() {
         .filter(p => p && typeof p.name === "string" && p.name.trim() !== "")
         .map(p => {
           const tags = cleanTags(p.tags);
-          return { name: p.name, tags, weights: cleanWeights(p.weights, tags), info: cleanInfo(p.info) };
+          return { id: cleanId(p.id), name: p.name, tags, weights: cleanWeights(p.weights, tags), info: cleanInfo(p.info) };
         });
+      const seen = new Set();   // кожен профіль має мати свій унікальний код
+      profiles.forEach(p => { if (seen.has(p.id)) p.id = newId(); seen.add(p.id); });
       if (profiles.length > 0) {
         const current = profiles.some(p => p.name === raw.current) ? raw.current : profiles[0].name;
         return { current, profiles };
@@ -84,7 +97,7 @@ function addProfile(data, name) {
   if (data.profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
     return "Профіль з таким ім'ям уже існує.";
   }
-  data.profiles.push({ name, tags: [], weights: {}, info: emptyInfo() });
+  data.profiles.push({ id: newId(), name, tags: [], weights: {}, info: emptyInfo() });
   data.current = name;
   return "";
 }
