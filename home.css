@@ -1,0 +1,112 @@
+/* ===== Life Map: стилі сторінки home.html =====
+   Усі кольори зібрані в змінних у :root нижче. Щоб звести дизайн до одного стилю,
+   достатньо скопіювати ці змінні в style.css застосунку (або змінити їх тут).
+   Назви класів не перетинаються зі стилями index.html, бо все під префіксом .home-* там, де це потрібно. */
+/* ===== Life Map: спільні стилі (дизайн із Figma) ===== */
+:root{
+  --p:#5b2fd6; --p-dark:#4a24b8; --soft:#efeafd; --soft2:#f6f3ff; --bg:#f6f3fe;
+  --line:#e4dcf8; --ink:#16132e; --muted:#6b6785; --err:#c0392b; --ok:#2e8b57;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:14px;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+a{color:inherit}
+.container{max-width:1160px;margin:0 auto;padding:0 32px}
+.hidden{display:none!important}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+
+/* ---------- Шапка ---------- */
+.site-header{background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--p);display:flex;align-items:center;justify-content:center}
+.main-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.main-nav a{text-decoration:none;font-size:13px;padding:6px 12px;border-radius:8px;color:var(--ink)}
+.main-nav a:hover{background:var(--soft2)}
+.main-nav a.active{background:var(--soft);color:var(--p);font-weight:600}
+.header-right{display:flex;align-items:center;gap:10px;min-width:150px;justify-content:flex-end}
+.step{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--p);background:var(--soft2);border:1px solid var(--line);padding:5px 10px;border-radius:7px}
+.btn-small{font-size:12px;font-weight:600;text-decoration:none;color:var(--p);background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:8px}
+.btn-small:hover{background:var(--soft2)}
+.avatar-link{display:flex;align-items:center;gap:7px;text-decoration:none;font-size:12px;font-weight:600}
+.mini-avatar{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+/* ---------- Підвал ---------- */
+.site-footer{background:#fff;border-top:1px solid var(--line);margin-top:48px}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:12px}
+.footer-inner b{font-weight:700}
+.footer-inner span{color:var(--p)}
+
+/* ---------- Типографіка ---------- */
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.page-head{text-align:center;padding:44px 0 28px}
+.page-head.left{text-align:left}
+.page-head h1{font-size:44px;line-height:1.1;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
+.page-head p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---------- Кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;padding:11px 20px;border-radius:10px;border:1px solid var(--p);background:var(--p);color:#fff;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--p-dark)}
+.btn.outline{background:#fff;color:var(--p);border-color:var(--line)}
+.btn.outline:hover{background:var(--soft2)}
+.btn.danger{background:#fff;color:var(--err);border-color:#efc9c4}
+.btn.danger:hover{background:#fdf1ef}
+.btn.block{width:100%}
+.btn[disabled],.btn.disabled{opacity:.45;cursor:not-allowed;pointer-events:auto}
+.link{background:none;border:none;color:var(--p);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+
+/* ---------- Картки ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:22px}
+
+/* ---------- ГОЛОВНА ---------- */
+.hero{position:relative;overflow:hidden;margin-top:16px;background:linear-gradient(135deg,#ece6fd,#e9e2fc);border-radius:24px;padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.hero svg.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero > *{position:relative}
+.pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p);background:#fff;border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+.hero h1{font-size:60px;line-height:1.02;letter-spacing:-.04em;margin:22px 0 20px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--p)}
+.hero p.lead{max-width:430px;color:#3d3860;font-size:14px;margin:0 0 22px}
+.signup{background:#fff;border-radius:18px;padding:26px;box-shadow:0 20px 50px rgba(91,47,214,.15)}
+.signup h2{font-size:24px;margin:6px 0 4px;letter-spacing:-.02em}
+.signup .sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;padding:11px 13px;border:1px solid var(--line);background:#faf9ff;border-radius:10px;font:inherit;font-size:13px;color:var(--ink)}
+.fld textarea{resize:vertical;min-height:100px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 3px var(--soft)}
+.fld .invalid{border-color:var(--err);background:#fff}
+.err{color:var(--err);font-size:11px;min-height:15px;margin-top:4px}
+.note{font-size:11px;color:var(--muted);margin:12px 0 0}
+.counter{text-align:right;font-size:11px;color:var(--muted)}
+
+.how{display:flex;justify-content:space-between;align-items:baseline;margin:48px 0 14px}
+.how h2{font-size:22px;margin:0;letter-spacing:-.02em}
+.how .eyebrow{font-size:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps .card{text-align:center;padding:26px 20px}
+.steps h3{margin:0 0 8px;font-size:15px}
+.steps h3 span{color:var(--p)}
+.steps p{margin:0;font-size:12px;color:var(--muted)}
+
+/* ---------- Доступність та зручність ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--p);color:#fff;padding:8px 14px;border-radius:8px;z-index:100;text-decoration:none;font-size:13px}
+.skip:focus{left:8px}
+.tag{min-height:32px}
+.chip button,.tag-row button{min-width:24px;min-height:24px}
+.btn,button.link{min-height:32px}
+.main-nav a{min-height:32px;display:inline-flex;align-items:center}
+.muted-ok{color:#5d5977}
+
+/* ---------- Адаптивність головної ---------- */
+@media(max-width:900px){
+  .container{padding:0 18px}
+  .hero{grid-template-columns:1fr;padding:30px}
+  .hero h1{font-size:42px}
+  .steps{grid-template-columns:1fr}
+  .header-inner{height:auto;padding:12px 0;flex-wrap:wrap}
+}

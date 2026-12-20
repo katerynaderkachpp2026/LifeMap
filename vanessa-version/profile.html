@@ -82,6 +82,11 @@
     <!-- ПЕРЕГЛЯД ЗБЕРЕЖЕНОГО ПРОФІЛЮ -->
     <aside class="stack">
       <section class="panel preview" id="preview"></section>
+      <section class="who" id="profilesBox">
+        <h4>Профілі на цьому пристрої</h4>
+        <div id="profileList"></div>
+        <button class="btn outline block" id="newProfileBtn" type="button" style="margin-top:10px">+ Новий профіль</button>
+      </section>
       <section class="who">
         <h4>Далі: твої інтереси</h4>
         <a class="btn block" href="interests.html">Обрати інтереси →</a>
@@ -203,6 +208,60 @@
     }
   }
 
+  /* ---------- Список профілів (в кожного свої збережені інтереси) ---------- */
+  function renderProfiles() {
+    const box = $("profileList");
+    box.innerHTML = "";
+    const cur = LM.loadProfile();
+    LM.listProfiles().forEach(pr => {
+      const row = document.createElement("div");
+      row.className = "tag-row";
+      const info = document.createElement("div");
+      const s = document.createElement("strong");
+      s.textContent = pr.firstName + (pr.lastName ? " " + pr.lastName : "");
+      const sm = document.createElement("small");
+      const n = (pr.interests || []).length;
+      sm.textContent = n + " " + LM.plural(n, ["інтерес", "інтереси", "інтересів"]);
+      info.append(s, sm);
+      row.appendChild(info);
+      if (cur && cur.id === pr.id) {
+        const mark = document.createElement("span");
+        mark.className = "count-badge";
+        mark.textContent = "поточний";
+        row.appendChild(mark);
+      } else {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "link";
+        b.textContent = "Обрати";
+        b.addEventListener("click", () => {
+          LM.switchProfile(pr.id);
+          LM.chrome();
+          fillForm(LM.loadProfile());
+          renderPreview();
+          renderProfiles();
+          LM.toast("Обрано профіль «" + pr.firstName + "»");
+        });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+    if (!LM.listProfiles().length) {
+      const e = document.createElement("p");
+      e.className = "note";
+      e.textContent = "Профілів ще немає.";
+      box.appendChild(e);
+    }
+  }
+  $("newProfileBtn").addEventListener("click", () => {
+    LM.startNewProfile();
+    LM.chrome();
+    fillForm(null);
+    renderPreview();
+    renderProfiles();
+    $("firstName").focus();
+  });
+
   /* ---------- Події ---------- */
   $("profileForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -214,25 +273,40 @@
     LM.chrome("", "");          // оновити ім'я в шапці
     fillForm(values);
     renderPreview();
+    renderProfiles();
     LM.toast(wasComplete ? "Зміни збережено" : "Профіль створено");
   });
 
   $("bio").addEventListener("input", () => $("bioCount").textContent = $("bio").value.length);
   $("resetBtn").addEventListener("click", () => fillForm(LM.loadProfile()));
+  /* Видалення з підтвердженням: перший клік просить підтвердити, другий видаляє */
+  let deleteArmed = false, deleteTimer = null;
+  function resetDelete() {
+    clearTimeout(deleteTimer);
+    deleteArmed = false;
+    $("deleteBtn").textContent = "Видалити профіль";
+  }
   $("deleteBtn").addEventListener("click", () => {
-    if (confirm("Видалити профіль? Цю дію не можна скасувати.")) {
-      LM.deleteProfile();
-      LM.chrome("", "");
-      fillForm(null);
-      renderPreview();
-      LM.toast("Профіль видалено");
+    if (!deleteArmed) {
+      deleteArmed = true;
+      $("deleteBtn").textContent = "Точно видалити? Натисни ще раз";
+      deleteTimer = setTimeout(resetDelete, 4000);
+      return;
     }
+    resetDelete();
+    LM.deleteProfile();
+    LM.chrome();
+    fillForm(LM.loadProfile());
+    renderPreview();
+    renderProfiles();
+    LM.toast("Профіль видалено");
   });
 
   /* ---------- Старт ---------- */
   LM.chrome("", "");
   fillForm(LM.loadProfile());
   renderPreview();
+  renderProfiles();
 </script>
 </body>
 </html>

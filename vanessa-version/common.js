@@ -10,21 +10,22 @@
     tech:  '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     art:   '<path d="M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15.5 15H18a3 3 0 003-3c0-5-4-9-9-9z"/>',
     pin:   '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>'
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+    plane: '<path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13l4-4"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>'
   };
 
   /* Категорії та інтереси (єдине місце, де їх можна змінювати) */
   const CATEGORIES = [
-    { name: "Музика",       icon: "music", items: ["музика", "рок", "джаз", "поп", "хіп-хоп", "класика", "електроніка", "концерти"] },
-    { name: "Хобі",         icon: "spark", items: ["походи", "малювання", "ігри", "фото", "кулінарія", "танці", "співи", "рукоділля", "садівництво", "настолки"] },
-    { name: "Спорт",        icon: "bolt",  items: ["футбол", "йога", "біг", "плавання", "велосипед", "теніс", "баскетбол", "волейбол", "спортзал", "лижі"] },
-    { name: "Кіно і книги", icon: "book",  items: ["кіно", "книги", "серіали", "аніме", "фантастика", "детективи", "документалки", "комікси"] },
-    { name: "Цілі",         icon: "goal",  items: ["англійська", "програмування", "подорожі", "нові мови", "саморозвиток", "кар'єра", "власна справа", "волонтерство"] },
-    { name: "Спосіб життя", icon: "cup",   items: ["кава", "вегетаріанство", "чай", "здорове харчування", "ранкові звички", "нічне життя", "мінімалізм", "міські прогулянки"] },
-    { name: "Технології",   icon: "tech",  items: ["штучний інтелект", "ґаджети", "веброзробка", "кібербезпека", "кіберспорт", "робототехніка"] },
-    { name: "Мистецтво",    icon: "art",   items: ["музеї", "театр", "виставки", "дизайн", "архітектура", "каліграфія"] },
-    { name: "Мандри",       icon: "pin",   items: ["гори", "море", "кемпінг", "міста Європи", "подорожі авто", "фестивалі"] },
-    { name: "Тварини",      icon: "heart", items: ["собаки", "коти", "орнітологія", "зоозахист"] }
+    { name: "Музика",       icon: "music", items: ["музика", "рок", "поп", "джаз", "хіп-хоп", "класика", "електроніка", "концерти"] },
+    { name: "Хобі",         icon: "spark", items: ["походи", "малювання", "ігри", "фото", "кулінарія", "рукоділля", "садівництво", "танці"] },
+    { name: "Спорт",        icon: "bolt",  items: ["футбол", "йога", "біг", "плавання", "велоспорт", "тренажерний зал", "баскетбол", "настільний теніс"] },
+    { name: "Кіно і книги", icon: "book",  items: ["кіно", "книги", "серіали", "аніме", "документалки", "фантастика", "детективи", "комікси"] },
+    { name: "Цілі",         icon: "goal",  items: ["англійська", "програмування (навчання)", "подорожі (мрія)", "кар'єра", "власна справа", "здоров'я"] },
+    { name: "Спосіб життя", icon: "cup",   items: ["кава", "вегетаріанство", "рання пташка", "нічна сова", "волонтерство", "мінімалізм", "домашні улюбленці"] },
+    { name: "Подорожі",     icon: "plane", items: ["подорожі", "гори", "море", "міста Європи", "кемпінг", "автостоп", "екскурсії", "пляжний відпочинок"] },
+    { name: "Технології",   icon: "tech",  items: ["програмування", "штучний інтелект", "ґаджети", "відеоігри", "кібербезпека", "робототехніка", "веброзробка", "3D-друк"] },
+    { name: "Мистецтво",    icon: "image", items: ["живопис", "фотографія", "дизайн", "театр", "музеї", "скульптура", "графіті", "архітектура"] }
   ];
 
   /* Приклади інших користувачів для сторінки «Збіги» */
@@ -43,23 +44,129 @@
       items: ["походи", "кава", "документалки", "кемпінг"] }
   ];
 
-  const PROFILE_KEY = "lifemapProfile";
-  const INTERESTS_KEY = "lifemapInterests";
+  /* ===== ЗБЕРЕЖЕННЯ: профілі та їхні інтереси =====
+     Усе лежить в одному записі localStorage "lifemapProfiles":
+       { version: 2, currentId: "p1", profiles: { p1: { id, firstName, ..., interests: [...] } } }
+     Інтереси зберігаються ВСЕРЕДИНІ профілю, тому кожен профіль має власний набір.
+     Якщо профілю ще немає, вибір тимчасово лежить у "lifemapGuestInterests"
+     і переноситься в профіль, щойно його створено. */
+  /* Безпечне сховище: якщо браузер забороняє localStorage, дані живуть у пам'яті сторінки */
+  const mem = {};
+  const store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return k in mem ? mem[k] : null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } },
+    remove: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  };
 
-  function loadProfile() {
-    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
-  }
-  function saveProfile(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
-  function deleteProfile() { localStorage.removeItem(PROFILE_KEY); }
+  const KEYS = {
+    profiles: "lifemapProfiles",
+    guest: "lifemapGuestInterests",
+    oldProfile: "lifemapProfile",      // стара версія (до v2), лише для перенесення
+    oldInterests: "lifemapInterests"   // стара версія (до v2), лише для перенесення
+  };
+  const KNOWN = new Set(CATEGORIES.flatMap(c => c.items));
 
-  function loadInterests() {
-    try {
-      const a = JSON.parse(localStorage.getItem(INTERESTS_KEY));
-      return new Set(Array.isArray(a) ? a : []);
-    } catch (e) { return new Set(); }
+  function newId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function readStore() {
+    let s = null;
+    try { s = JSON.parse(store.get(KEYS.profiles)); } catch (e) {}
+    if (!s || typeof s !== "object" || !s.profiles || typeof s.profiles !== "object") {
+      s = { version: 2, currentId: null, profiles: {} };
+    }
+    return s;
   }
-  const interests = loadInterests();
-  function saveInterests() { localStorage.setItem(INTERESTS_KEY, JSON.stringify([...interests])); }
+  function writeStore(s) { store.set(KEYS.profiles, JSON.stringify(s)); }
+  function readGuest() {
+    try { const a = JSON.parse(store.get(KEYS.guest)); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+
+  /* Перенесення даних зі старого формату (один профіль + окремий список інтересів) */
+  (function migrate() {
+    if (store.get(KEYS.profiles)) return;
+    let oldP = null, oldI = null;
+    try { oldP = JSON.parse(store.get(KEYS.oldProfile)); } catch (e) {}
+    try { oldI = JSON.parse(store.get(KEYS.oldInterests)); } catch (e) {}
+    const list = Array.isArray(oldI) ? oldI : [];
+    if (oldP && oldP.firstName) {
+      const id = newId(), s = { version: 2, currentId: id, profiles: {} };
+      s.profiles[id] = Object.assign({}, oldP, { id: id, interests: list, createdAt: Date.now(), updatedAt: Date.now() });
+      writeStore(s);
+    } else if (list.length) {
+      store.set(KEYS.guest, JSON.stringify(list));
+    }
+    store.remove(KEYS.oldProfile);
+    store.remove(KEYS.oldInterests);
+  })();
+
+  /* --- профілі --- */
+  function currentProfile() {
+    const s = readStore();
+    return s.currentId && s.profiles[s.currentId] ? s.profiles[s.currentId] : null;
+  }
+  function loadProfile() { return currentProfile(); }
+  function listProfiles() {
+    return Object.values(readStore().profiles).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  }
+  /* Зберігає дані профілю (ім'я, пошту тощо). Якщо поточного профілю немає, створює новий
+     і переносить у нього вибір інтересів, зроблений до створення профілю. */
+  function saveProfile(values) {
+    const s = readStore();
+    let p = s.currentId && s.profiles[s.currentId];
+    if (!p) {
+      p = { id: newId(), interests: readGuest(), createdAt: Date.now() };
+      store.remove(KEYS.guest);
+      s.currentId = p.id;
+    }
+    p = Object.assign({}, p, values, { id: p.id, interests: p.interests || [], updatedAt: Date.now() });
+    s.profiles[p.id] = p;
+    writeStore(s);
+    syncInterests();
+    return p;
+  }
+  function deleteProfile() {
+    const s = readStore();
+    if (s.currentId) delete s.profiles[s.currentId];
+    const rest = Object.keys(s.profiles);
+    s.currentId = rest.length ? rest[0] : null;
+    writeStore(s);
+    syncInterests();
+  }
+  function switchProfile(id) {
+    const s = readStore();
+    if (!s.profiles[id]) return false;
+    s.currentId = id;
+    writeStore(s);
+    syncInterests();
+    return true;
+  }
+  /* Починає створення ще одного профілю: поточний не видаляється, а нова форма порожня */
+  function startNewProfile() {
+    const s = readStore();
+    s.currentId = null;
+    writeStore(s);
+    store.remove(KEYS.guest);
+    syncInterests();
+  }
+
+  /* --- інтереси поточного профілю --- */
+  const interests = new Set();
+  function syncInterests() {
+    const p = currentProfile();
+    const list = p ? (Array.isArray(p.interests) ? p.interests : []) : readGuest();
+    interests.clear();
+    list.filter(i => KNOWN.has(i)).forEach(i => interests.add(i));
+  }
+  /* Записує поточний вибір у профіль (або в тимчасове сховище, якщо профілю ще немає) */
+  function saveInterests() {
+    const list = [...interests];
+    const s = readStore();
+    const p = s.currentId && s.profiles[s.currentId];
+    if (p) { p.interests = list; p.updatedAt = Date.now(); writeStore(s); }
+    else store.set(KEYS.guest, JSON.stringify(list));
+  }
+  function reloadInterests() { syncInterests(); }
+  syncInterests();
 
   function catOf(item) {
     const c = CATEGORIES.find(c => c.items.includes(item));
@@ -108,13 +215,6 @@
     return 1 + list.filter(m => m.percent > match.percent).length;
   }
 
-  /* Перечитати вибір інтересів зі сховища (якщо його змінили на іншій сторінці) */
-  function reloadInterests() {
-    const fresh = loadInterests();
-    interests.clear();
-    fresh.forEach(i => interests.add(i));
-  }
-
   /* Порівнює мої інтереси з кожним профілем і повертає список із відсотками */
   function findMatches(mine, profiles) {
     return profiles.map(p => {
@@ -144,7 +244,9 @@
   }
 
   /* Шапка і підвал (однакові на всіх сторінках) */
+  let lastChrome = ["", ""];
   function chrome(active, stepText) {
+    if (arguments.length === 0) { active = lastChrome[0]; stepText = lastChrome[1]; } else { lastChrome = [active, stepText]; }
     const links = [
       ["home", "home.html", "Головна"],
       ["interests", "interests.html", "Інтереси"],
@@ -184,6 +286,6 @@
 
   window.LM = {
     CATEGORIES, SAMPLES, interests, saveInterests, orderedInterests, catOf,
-    loadProfile, saveProfile, deleteProfile, plural, compat, findMatches, sortMatches, compareMatches, rankOf, reloadInterests, icon, LOGO, toast, chrome
+    KEYS, loadProfile, saveProfile, deleteProfile, listProfiles, switchProfile, startNewProfile, plural, compat, findMatches, sortMatches, compareMatches, rankOf, reloadInterests, icon, LOGO, toast, chrome
   };
 })();
