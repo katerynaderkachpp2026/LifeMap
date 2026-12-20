@@ -40,6 +40,7 @@ button{font-family:inherit}
 .eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
 .page-head{text-align:center;padding:44px 0 28px}
 .page-head.left{text-align:left}
+.page-head .eyebrow{display:block}
 .page-head h1{font-size:44px;line-height:1.1;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
 .page-head p{margin:0;color:var(--muted);font-size:14px}
 
@@ -89,14 +90,14 @@ button{font-family:inherit}
 .steps p{margin:0;font-size:12px;color:var(--muted)}
 
 /* ---------- ІНТЕРЕСИ ---------- */
-.layout{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 .cat-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;font-size:14px}
 .ico{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--p);display:flex;align-items:center;justify-content:center;flex:none}
 .ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tags{display:flex;flex-wrap:wrap;gap:8px}
-.tag{font-size:12px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-size:11px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .tag:hover{background:var(--soft2)}
 .tag.on{background:var(--soft);color:var(--p);font-weight:600;border-color:var(--line)}
 .tag.on::before{content:"✓ ";font-size:11px}
@@ -220,7 +221,7 @@ button{font-family:inherit}
   .hero h1{font-size:42px}
   .layout,.map-layout,.p-layout{grid-template-columns:1fr}
   .side{position:static}
-  .steps,.matches,.cats{grid-template-columns:1fr}
+  .steps,.matches{grid-template-columns:1fr}
   .header-inner{height:auto;padding:12px 0;flex-wrap:wrap}
   .page-head h1{font-size:32px}
   .two{grid-template-columns:1fr}
@@ -230,8 +231,13 @@ button{font-family:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-999px;top:8px;background:var(--p);color:#fff;padding:8px 14px;border-radius:8px;z-index:100;text-decoration:none;font-size:13px}
 .skip:focus{left:8px}
-.tag{min-height:32px}
+.tag{min-height:30px}
 .chip button,.tag-row button{min-width:24px;min-height:24px}
 .btn,button.link{min-height:32px}
 .main-nav a{min-height:32px;display:inline-flex;align-items:center}
 .muted-ok{color:#5d5977}
+
+/* ---------- Сітка інтересів: 3 колонки -> 2 -> 1 ---------- */
+@media(max-width:1100px){.cats{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.cats{grid-template-columns:1fr}}
+.node{max-width:92%}

@@ -5,14 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Life Map: знайди людей за спільними інтересами.">
 <title>Life Map — Головна</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
-<div id="site-header"></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="home.html">
+      <span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4L4 19h16z"/><circle cx="12" cy="4" r="1.6" fill="#fff"/><circle cx="4" cy="19" r="1.6" fill="#fff"/><circle cx="20" cy="19" r="1.6" fill="#fff"/></svg></span>Life Map
+    </a>
+    <nav class="main-nav" aria-label="Головна навігація">
+      <a href="home.html" class="active" aria-current="page">Головна</a>
+      <a href="index.html#profile" data-link="profile">Профіль</a>
+      <a href="index.html#interests" data-link="interests">Інтереси</a>
+      <a href="index.html#lifemap" data-link="lifemap">Моя LifeMap</a>
+      <a href="index.html#matches" data-link="matches">Збіги</a>
+    </nav>
+    <div class="header-right"><a class="btn-small" href="index.html#profile" data-link="profile">Мій профіль</a></div>
+  </div>
+</header>
 
 <main class="container" id="main">
-
   <section class="hero">
     <svg class="deco" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <circle cx="560" cy="210" r="260" fill="none" stroke="#d9cff6"/>
@@ -26,7 +40,7 @@
       <span class="pill">Дружба за спільними інтересами</span>
       <h1>Знайди своїх.<br><em>За інтересами.</em></h1>
       <p class="lead">Від джазу до походів: обери, що любиш, і знайди людей, з якими вже є про що поговорити.</p>
-      <a class="btn outline" href="matches.html">Дивитися збіги ↗</a>
+      <a class="btn outline" href="index.html#matches" data-link="matches">Дивитися збіги ↗</a>
     </div>
 
     <form class="signup" id="signupForm" novalidate>
@@ -35,17 +49,18 @@
       <p class="sub">Далі обереш інтереси для своєї Life Map.</p>
 
       <div class="fld">
-        <label for="name">Твоє ім'я</label>
-        <input id="name" type="text" maxlength="30" placeholder="Наприклад, Марія" autocomplete="given-name">
-        <div class="err" id="err-name"></div>
+        <label for="homeName">Твоє ім'я</label>
+        <input id="homeName" type="text" maxlength="30" placeholder="Наприклад, Марія" autocomplete="given-name">
+        <div class="err" id="err-homeName"></div>
       </div>
       <div class="fld">
-        <label for="email">Електронна пошта</label>
-        <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
-        <div class="err" id="err-email"></div>
+        <label for="homeEmail">Електронна пошта (необов’язково)</label>
+        <input id="homeEmail" type="email" placeholder="name@example.com" autocomplete="email">
+        <div class="err" id="err-homeEmail"></div>
       </div>
       <button class="btn block" type="submit">Створити профіль →</button>
-      <p class="note">Твою електронну пошту не буде видно в карті інтересів.</p>
+      <p class="note">Електронну пошту ніхто не побачить. Зараз вона лише перевіряється, у профілі не зберігається.</p>
+      <p class="err" id="err-form" role="alert"></p>
     </form>
   </section>
 
@@ -54,51 +69,14 @@
     <span class="eyebrow">Три кроки до нових знайомств</span>
   </div>
   <section class="steps">
-    <div class="card"><h3><span>1.</span> Обери інтереси</h3><p>Музика, хобі, спорт, цілі — усе, що тобі близьке.</p></div>
+    <div class="card"><h3><span>1.</span> Обери інтереси</h3><p>Музика, хобі, спорт, цілі: усе, що тобі близьке.</p></div>
     <div class="card"><h3><span>2.</span> Збери свою карту</h3><p>Побач вибрані інтереси разом і редагуй їх будь-коли.</p></div>
     <div class="card"><h3><span>3.</span> Знайди друзів</h3><p>Дізнайся, з ким у тебе найбільше спільного.</p></div>
   </section>
 </main>
 
-<div id="site-footer"></div>
+<footer class="site-footer"><div class="container footer-inner"><b>Life Map</b><span>Дружба починається зі спільного.</span></div></footer>
 
-<script src="common.js"></script>
-<script>
-  LM.chrome("home", "");
-
-  const $ = id => document.getElementById(id);
-  const nameRe = /^[A-Za-zА-Яа-яІіЇїЄєҐґ'’\- ]+$/;
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-  // якщо профіль уже є, підставляємо його дані
-  const existing = LM.loadProfile();
-  if (existing) { $("name").value = existing.firstName || ""; $("email").value = existing.email || ""; }
-
-  $("signupForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const name = $("name").value.trim();
-    const email = $("email").value.trim();
-    const errors = {};
-
-    if (!name) errors.name = "Введи своє ім'я.";
-    else if (name.length < 2) errors.name = "Ім'я має містити щонайменше 2 символи.";
-    else if (!nameRe.test(name)) errors.name = "Ім'я може містити лише літери.";
-
-    if (!email) errors.email = "Введи електронну пошту.";
-    else if (!emailRe.test(email)) errors.email = "Схоже, адреса введена неправильно.";
-
-    ["name", "email"].forEach(f => {
-      $("err-" + f).textContent = errors[f] || "";
-      $(f).classList.toggle("invalid", !!errors[f]);
-    });
-    if (Object.keys(errors).length) { $(Object.keys(errors)[0]).focus(); return; }
-
-    const p = LM.loadProfile() || {};
-    p.firstName = name;
-    p.email = email;
-    LM.saveProfile(p);
-    location.href = "interests.html";
-  });
-</script>
+<script src="home.js"></script>
 </body>
 </html>
