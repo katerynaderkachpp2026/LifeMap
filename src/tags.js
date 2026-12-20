@@ -29,9 +29,12 @@ function renderTags(selected, onToggle) {
   box.innerHTML = "";
   const names = activeCategory === "Усі" ? Object.keys(CATEGORIES) : [activeCategory];
   names.forEach(category => {
+    const group = document.createElement("div");
+    group.className = "cat-card";
     const title = document.createElement("h3");
     title.textContent = category;
-    box.appendChild(title);
+    group.appendChild(title);
+    box.appendChild(group);
     CATEGORIES[category].forEach(tag => {
       const btn = document.createElement("button");
       btn.textContent = tag;
@@ -41,7 +44,7 @@ function renderTags(selected, onToggle) {
         const again = [...document.querySelectorAll("#tags .tag")].find(b => b.textContent === tag);
         if (again) again.focus();        // фокус лишається на тезі
       };
-      box.appendChild(btn);
+      group.appendChild(btn);
     });
   });
 }

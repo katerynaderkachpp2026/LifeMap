@@ -10,26 +10,48 @@
     <link rel="icon" href="src/logo.svg" type="image/svg+xml">
 </head>
 <body>
-<nav>
-  <a class="logo" href="#home"><img src="src/logo.svg" alt="Логотип LifeMap" width="34" height="34"><span>LifeMap</span></a>
-  <button id="menuToggle" class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="navLinks">☰</button>
-  <div id="navLinks" class="nav-links">
-    <a href="#home">Головна</a>
-    <a href="#profile">Профіль</a>
-    <a href="#interests">Інтереси</a>
-    <a href="#lifemap">Моя LifeMap</a>
-    <a href="#matches">Збіги</a>
+<a class="skip" href="#profile">Перейти до змісту</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="home.html"><img src="src/logo.svg" alt="" width="30" height="30"><span>Life Map</span></a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="navLinks">☰</button>
+    <nav id="navLinks" class="main-nav nav-links" aria-label="Головна навігація">
+      <a href="#home">Головна</a>
+      <a href="#profile">Профіль</a>
+      <a href="#interests">Інтереси</a>
+      <a href="#lifemap">Моя LifeMap</a>
+      <a href="#matches">Збіги</a>
+    </nav>
+    <div class="header-right"><a class="btn-small" href="#profile">Мій профіль</a></div>
   </div>
-</nav>
-<section id="home" class="hero">
-  <h1>Створи свою LifeMap</h1>
-  <p class="lead">Обери інтереси й знайди людей, схожих на тебе</p>
-  <p class="intro">LifeMap — це сайт, де ти створюєш власну карту інтересів, хобі та цінностей, а система знаходить людей зі схожими інтересами та показує відсоток сумісності.</p>
-  <a class="btn" href="#profile">Створити свою LifeMap</a>
-  <a class="btn secondary" href="#matches">Дивитись збіги</a>
-  <p id="heroProfile" class="hero-profile"></p>
-</section>
-<main>
+</header>
+<div class="container">
+  <section id="home" class="hero">
+    <div>
+      <span class="pill">Дружба за спільними інтересами</span>
+      <h1>Знайди своїх.<br><em>За інтересами.</em></h1>
+      <p class="lead">Від джазу до походів: обери, що любиш, і знайди людей, з якими вже є про що поговорити.</p>
+      <a class="btn outline" href="#matches">Дивитися збіги ↗</a>
+    </div>
+    <div class="signup">
+      <div class="eyebrow">Почни з профілю</div>
+      <h2>Створи свою LifeMap</h2>
+      <p class="sub">Створи профіль, обери інтереси, і система покаже відсоток сумісності з іншими людьми.</p>
+      <a class="btn block" href="#profile">Створити свою LifeMap →</a>
+      <p id="heroProfile" class="hero-profile"></p>
+    </div>
+  </section>
+  <div class="how">
+    <h2>Як це працює?</h2>
+    <span class="eyebrow">Три кроки до нових знайомств</span>
+  </div>
+  <div class="steps">
+    <div class="step-card"><h3><span>1.</span> Обери інтереси</h3><p>Музика, спорт, подорожі: усе, що тобі близьке.</p></div>
+    <div class="step-card"><h3><span>2.</span> Збери свою карту</h3><p>Побач вибрані інтереси разом і редагуй їх будь-коли.</p></div>
+    <div class="step-card"><h3><span>3.</span> Знайди друзів</h3><p>Дізнайся, з ким у тебе найбільше спільного.</p></div>
+  </div>
+</div>
+<main class="container">
   <section id="shared" class="shared" hidden aria-live="polite">
     <h2>Профіль, яким з тобою поділились</h2>
     <p id="shError" class="error" hidden></p>
@@ -47,12 +69,12 @@
         <div id="shCommon"></div>
         <div class="form-actions">
           <button id="shCreate" class="btn" type="button">Створити свій профіль</button>
-          <button id="shClose" class="btn secondary" type="button">Закрити перегляд</button>
+          <button id="shClose" class="btn outline" type="button">Закрити перегляд</button>
         </div>
       </div>
     </div>
     <div class="form-actions" id="shErrorActions" hidden>
-      <button id="shClose2" class="btn secondary" type="button">Закрити</button>
+      <button id="shClose2" class="btn outline" type="button">Закрити</button>
     </div>
   </section>
   <section id="profile">
@@ -61,8 +83,8 @@
       <label for="profileSelect">Профіль:</label>
       <select id="profileSelect"></select>
       <input id="newProfile" type="text" maxlength="30" placeholder="Ім'я нового профілю">
-      <button id="createProfile" class="btn secondary" type="button">Створити профіль</button>
-      <button id="deleteProfile" class="btn secondary" type="button">Видалити профіль</button>
+      <button id="createProfile" class="btn outline" type="button">Створити профіль</button>
+      <button id="deleteProfile" class="btn outline" type="button">Видалити профіль</button>
     </div>
     <p id="status" class="status" role="status"></p>
     <div id="profileCard" class="profile-card">
@@ -74,7 +96,7 @@
         <p id="pcAbout" class="about"></p>
         <p id="pcInterests" class="meta"></p>
         <button id="editProfile" class="btn" type="button">Редагувати профіль</button>
-        <button id="shareProfile" class="btn secondary" type="button">Поділитися профілем</button>
+        <button id="shareProfile" class="btn outline" type="button">Поділитися профілем</button>
       </div>
     </div>
     <div id="sharePanel" class="share-panel" hidden>
@@ -84,7 +106,7 @@
       <input id="shareLink" type="text" readonly>
       <div class="form-actions">
         <button id="copyLink" class="btn" type="button">Копіювати посилання</button>
-        <button id="closeShare" class="btn secondary" type="button">Закрити</button>
+        <button id="closeShare" class="btn outline" type="button">Закрити</button>
       </div>
       <p id="shareStatus" class="status" role="status"></p>
       <p class="meta">Щоб інші люди могли відкрити посилання, сайт має бути опублікований в інтернеті (наприклад, GitHub Pages). Адреса 127.0.0.1 працює лише на цьому комп'ютері.</p>
@@ -103,7 +125,7 @@
       <p id="pfError" class="error" role="alert"></p>
       <div class="form-actions">
         <button type="submit" class="btn">Зберегти</button>
-        <button type="button" id="cancelEdit" class="btn secondary">Скасувати</button>
+        <button type="button" id="cancelEdit" class="btn outline">Скасувати</button>
       </div>
     </form>
   </section>
@@ -112,7 +134,7 @@
     <p id="status2" class="status" aria-live="polite"></p>
     <div id="categories" class="tabs"></div>
     <div id="tags"></div>
-    <button id="clear" class="btn secondary" type="button">Очистити вибір</button>
+    <button id="clear" class="btn outline" type="button">Очистити вибір</button>
   </section>
   <section id="lifemap">
     <h2>Моя LifeMap</h2>
@@ -124,6 +146,7 @@
     <div id="results"></div>
   </section>
 </main>
+<footer class="site-footer"><div class="container footer-inner"><b>Life Map</b><span>Дружба починається зі спільного.</span></div></footer>
 <script src="src/data.js"></script>
 <script src="src/storage.js"></script>
 <script src="src/profile.js"></script>
