@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Life Map: створи й редагуй свій профіль.">
+<title>Life Map — Мій профіль</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+<div id="site-header"></div>
+
+<main class="container" id="main">
+  <div class="page-head left">
+    <div class="eyebrow">Профіль</div>
+    <h1>Мій профіль</h1>
+    <p id="subtitle">Розкажи трохи про себе, щоб знайти людей зі схожими інтересами.</p>
+  </div>
+
+  <div class="p-layout">
+    <!-- ФОРМА -->
+    <section class="card">
+      <form id="profileForm" novalidate>
+        <div class="two">
+          <div class="fld">
+            <label for="firstName">Ім'я *</label>
+            <input id="firstName" type="text" maxlength="30" autocomplete="given-name">
+            <div class="err" id="err-firstName"></div>
+          </div>
+          <div class="fld">
+            <label for="lastName">Прізвище</label>
+            <input id="lastName" type="text" maxlength="30" autocomplete="family-name">
+            <div class="err" id="err-lastName"></div>
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="email">Електронна пошта *</label>
+          <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+          <div class="err" id="err-email"></div>
+        </div>
+
+        <div class="two">
+          <div class="fld">
+            <label for="age">Вік *</label>
+            <input id="age" type="number" min="18" max="100" inputmode="numeric">
+            <div class="err" id="err-age"></div>
+          </div>
+          <div class="fld">
+            <label for="gender">Стать</label>
+            <select id="gender">
+              <option value="">Не вказувати</option>
+              <option>Жінка</option>
+              <option>Чоловік</option>
+              <option>Інша</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="city">Місто *</label>
+          <input id="city" type="text" maxlength="40" autocomplete="address-level2">
+          <div class="err" id="err-city"></div>
+        </div>
+
+        <div class="fld">
+          <label for="bio">Коротко про себе</label>
+          <textarea id="bio" maxlength="300" placeholder="Наприклад: люблю подорожі, каву та настільні ігри."></textarea>
+          <div class="counter"><span id="bioCount">0</span>/300</div>
+          <div class="err" id="err-bio"></div>
+        </div>
+
+        <div class="p-actions">
+          <button class="btn" type="submit" id="saveBtn">Зберегти профіль</button>
+          <button class="btn outline hidden" type="button" id="resetBtn">Скасувати зміни</button>
+          <button class="btn danger hidden" type="button" id="deleteBtn">Видалити профіль</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ПЕРЕГЛЯД ЗБЕРЕЖЕНОГО ПРОФІЛЮ -->
+    <aside class="stack">
+      <section class="panel preview" id="preview"></section>
+      <section class="who" id="profilesBox">
+        <h4>Профілі на цьому пристрої</h4>
+        <div id="profileList"></div>
+        <button class="btn outline block" id="newProfileBtn" type="button" style="margin-top:10px">+ Новий профіль</button>
+      </section>
+      <section class="who">
+        <h4>Далі: твої інтереси</h4>
+        <a class="btn block" href="interests.html">Обрати інтереси →</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="common.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const FIELDS = ["firstName", "lastName", "email", "age", "gender", "city", "bio"];
+  const nameRe = /^[A-Za-zА-Яа-яІіЇїЄєҐґ'’\- ]+$/;
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* ---------- Валідація ---------- */
+  function validate() {
+    const v = {};
+    FIELDS.forEach(f => v[f] = $(f).value.trim());
+    const e = {};
+
+    if (!v.firstName) e.firstName = "Введи ім'я.";
+    else if (v.firstName.length < 2) e.firstName = "Ім'я має містити щонайменше 2 символи.";
+    else if (!nameRe.test(v.firstName)) e.firstName = "Ім'я може містити лише літери.";
+
+    if (v.lastName && !nameRe.test(v.lastName)) e.lastName = "Прізвище може містити лише літери.";
+
+    if (!v.email) e.email = "Введи електронну пошту.";
+    else if (!emailRe.test(v.email)) e.email = "Схоже, адреса введена неправильно.";
+
+    const age = Number(v.age);
+    if (!v.age) e.age = "Вкажи вік.";
+    else if (!Number.isInteger(age) || age < 18 || age > 100) e.age = "Вік має бути цілим числом від 18 до 100.";
+
+    if (!v.city) e.city = "Вкажи місто.";
+    else if (v.city.length < 2) e.city = "Назва міста занадто коротка.";
+    else if (!nameRe.test(v.city)) e.city = "Назва міста може містити лише літери.";
+
+    if (v.bio.length > 300) e.bio = "Опис не може бути довшим за 300 символів.";
+    return { values: v, errors: e };
+  }
+
+  function showErrors(errors) {
+    ["firstName", "lastName", "email", "age", "city", "bio"].forEach(f => {
+      $("err-" + f).textContent = errors[f] || "";
+      $(f).classList.toggle("invalid", !!errors[f]);
+    });
+  }
+
+  /* ---------- Форма ---------- */
+  function fillForm(p) {
+    FIELDS.forEach(f => $(f).value = p && p[f] != null ? p[f] : "");
+    $("bioCount").textContent = $("bio").value.length;
+    showErrors({});
+    const complete = !!(p && p.age && p.city);
+    $("saveBtn").textContent = complete ? "Зберегти зміни" : "Зберегти профіль";
+    $("resetBtn").classList.toggle("hidden", !complete);
+    $("deleteBtn").classList.toggle("hidden", !p);
+    $("subtitle").textContent = complete
+      ? "Зміни потрібні дані та збережи."
+      : "Розкажи трохи про себе, щоб знайти людей зі схожими інтересами.";
+  }
+
+  /* ---------- Картка перегляду ---------- */
+  function renderPreview() {
+    const p = LM.loadProfile();
+    const box = $("preview");
+    box.innerHTML = "";
+    if (!p || !p.firstName) {
+      box.innerHTML = '<div class="eyebrow" style="font-size:10px">Твій профіль</div>' +
+                      '<p class="empty">Профіль ще не створено. Заповни форму й натисни «Зберегти профіль».</p>';
+      return;
+    }
+    const lab = document.createElement("div");
+    lab.className = "eyebrow"; lab.style.fontSize = "10px"; lab.style.marginBottom = "12px";
+    lab.textContent = "Так тебе бачать інші";
+
+    const ava = document.createElement("div");
+    ava.className = "ava";
+    ava.textContent = p.firstName.charAt(0).toUpperCase();
+
+    const h = document.createElement("h3");
+    h.textContent = p.firstName + (p.lastName ? " " + p.lastName : "");
+
+    const mail = document.createElement("div");
+    mail.className = "mail";
+    mail.textContent = "Пошту бачиш лише ти";
+    box.append(lab, ava, h, mail);
+
+    const tags = [p.age ? p.age + " р." : "", p.city, p.gender].filter(Boolean);
+    if (tags.length) {
+      const t = document.createElement("div");
+      t.className = "pv-tags";
+      tags.forEach(x => { const s = document.createElement("span"); s.textContent = x; t.appendChild(s); });
+      box.appendChild(t);
+    }
+
+    const about = document.createElement("p");
+    about.className = "about";
+    about.textContent = p.bio || "Користувач ще не додав опис.";
+    box.appendChild(about);
+
+    const sub = document.createElement("div");
+    sub.className = "pv-sub";
+    const n = LM.interests.size;
+    sub.textContent = "Інтереси (" + n + ")";
+    box.appendChild(sub);
+    if (n) {
+      const t = document.createElement("div");
+      t.className = "pv-tags";
+      LM.orderedInterests().forEach(x => { const s = document.createElement("span"); s.textContent = x; t.appendChild(s); });
+      box.appendChild(t);
+    } else {
+      const e = document.createElement("p");
+      e.className = "empty"; e.textContent = "Ще не вибрано.";
+      box.appendChild(e);
+    }
+  }
+
+  /* ---------- Список профілів (в кожного свої збережені інтереси) ---------- */
+  function renderProfiles() {
+    const box = $("profileList");
+    box.innerHTML = "";
+    const cur = LM.loadProfile();
+    LM.listProfiles().forEach(pr => {
+      const row = document.createElement("div");
+      row.className = "tag-row";
+      const info = document.createElement("div");
+      const s = document.createElement("strong");
+      s.textContent = pr.firstName + (pr.lastName ? " " + pr.lastName : "");
+      const sm = document.createElement("small");
+      const n = (pr.interests || []).length;
+      sm.textContent = n + " " + LM.plural(n, ["інтерес", "інтереси", "інтересів"]);
+      info.append(s, sm);
+      row.appendChild(info);
+      if (cur && cur.id === pr.id) {
+        const mark = document.createElement("span");
+        mark.className = "count-badge";
+        mark.textContent = "поточний";
+        row.appendChild(mark);
+      } else {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "link";
+        b.textContent = "Обрати";
+        b.addEventListener("click", () => {
+          LM.switchProfile(pr.id);
+          LM.chrome();
+          fillForm(LM.loadProfile());
+          renderPreview();
+          renderProfiles();
+          LM.toast("Обрано профіль «" + pr.firstName + "»");
+        });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+    if (!LM.listProfiles().length) {
+      const e = document.createElement("p");
+      e.className = "note";
+      e.textContent = "Профілів ще немає.";
+      box.appendChild(e);
+    }
+  }
+  $("newProfileBtn").addEventListener("click", () => {
+    LM.startNewProfile();
+    LM.chrome();
+    fillForm(null);
+    renderPreview();
+    renderProfiles();
+    $("firstName").focus();
+  });
+
+  /* ---------- Події ---------- */
+  $("profileForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const { values, errors } = validate();
+    showErrors(errors);
+    if (Object.keys(errors).length) { $(Object.keys(errors)[0]).focus(); return; }
+    const wasComplete = (() => { const o = LM.loadProfile(); return !!(o && o.age && o.city); })();
+    LM.saveProfile(values);
+    LM.chrome("", "");          // оновити ім'я в шапці
+    fillForm(values);
+    renderPreview();
+    renderProfiles();
+    LM.toast(wasComplete ? "Зміни збережено" : "Профіль створено");
+  });
+
+  $("bio").addEventListener("input", () => $("bioCount").textContent = $("bio").value.length);
+  $("resetBtn").addEventListener("click", () => fillForm(LM.loadProfile()));
+  /* Видалення з підтвердженням: перший клік просить підтвердити, другий видаляє */
+  let deleteArmed = false, deleteTimer = null;
+  function resetDelete() {
+    clearTimeout(deleteTimer);
+    deleteArmed = false;
+    $("deleteBtn").textContent = "Видалити профіль";
+  }
+  $("deleteBtn").addEventListener("click", () => {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      $("deleteBtn").textContent = "Точно видалити? Натисни ще раз";
+      deleteTimer = setTimeout(resetDelete, 4000);
+      return;
+    }
+    resetDelete();
+    LM.deleteProfile();
+    LM.chrome();
+    fillForm(LM.loadProfile());
+    renderPreview();
+    renderProfiles();
+    LM.toast("Профіль видалено");
+  });
+
+  /* ---------- Старт ---------- */
+  LM.chrome("", "");
+  fillForm(LM.loadProfile());
+  renderPreview();
+  renderProfiles();
+</script>
+</body>
+</html>

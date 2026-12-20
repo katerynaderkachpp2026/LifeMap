@@ -101,3 +101,56 @@ nav { z-index: 100; }
   .percent { font-size: 18px; }
   .chip.common { font-size: 14px; }
 }
+
+/* Теги на карті LifeMap тепер кнопки (BUG-05) */
+button.chip { border: 0; font: inherit; color: inherit; }
+button.chip:hover { background: #ddd6fe; }
+
+/* ===== Профіль (PB-01) ===== */
+[hidden] { display: none !important; }
+.profile-card { display: flex; gap: 16px; align-items: flex-start; border: 1px solid #ddd6fe; border-radius: 12px;
+                padding: 16px; margin-top: 12px; background: #faf8ff; }
+.avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: #6d28d9; color: #fff;
+          display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; }
+.profile-main { min-width: 0; flex: 1; }
+.profile-main h3, .profile-main h4 { margin: 0 0 4px; }
+.profile-main h4 { margin-top: 12px; font-size: 15px; }
+.meta { color: #555; font-size: 14px; margin: 4px 0; }
+.about { margin: 4px 0 8px; }
+.profile-form { border: 1px solid #ddd6fe; border-radius: 12px; padding: 16px; margin-top: 12px; }
+.profile-form h3 { margin: 0 0 8px; }
+.profile-form label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+.profile-form input, .profile-form textarea { width: 100%; padding: 10px; border: 1px solid #6d28d9; border-radius: 8px;
+                                              font: inherit; min-height: 44px; }
+.error { color: #b91c1c; min-height: 1.2em; font-size: 14px; margin: 4px 0; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.form-actions .btn { margin: 0; }
+@media (max-width: 600px) {
+  .profile-card { flex-direction: column; }
+  .form-actions .btn { width: 100%; }
+}
+
+/* ===== Важливість інтересів (PB-12) ===== */
+.map-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 10px 4px 0; max-width: 100%; }
+.map-item .chip { margin: 0; }
+select.level { min-height: 44px; padding: 6px 8px; border: 1px solid #6d28d9; border-radius: 8px; font: inherit;
+               font-size: 14px; background: #fff; max-width: 100%; }
+.chip[data-level="2"] { background: #ddd6fe; font-weight: bold; }
+.chip[data-level="3"] { background: #c4b5fd; font-weight: bold; }
+.chip.common { gap: 6px; }
+.chip.common[data-level="2"]::after { content: "★"; }
+.chip.common[data-level="3"]::after { content: "★★"; }
+.chip.common[data-level="2"], .chip.common[data-level="3"] { background: #fcd34d; border-color: #d97706; }
+.summary.points:empty { display: none; }
+
+/* ===== Поділитися профілем (PB-11) ===== */
+.shared { border: 2px solid #fbbf24; }
+.share-panel { border: 1px solid #ddd6fe; border-radius: 12px; padding: 16px; margin-top: 12px; background: #faf8ff; }
+.share-panel h3 { margin: 0 0 8px; }
+.share-panel label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+.share-panel input { width: 100%; padding: 10px; border: 1px solid #6d28d9; border-radius: 8px; font: inherit;
+                     font-size: 14px; min-height: 44px; }
+#shMap h5 { margin: 10px 0 4px; font-size: 14px; }
+.chip.static { min-height: 0; padding: 6px 12px; cursor: default; margin: 3px 6px 3px 0; gap: 6px; }
+.chip.static[data-level="2"]::after { content: "★"; }
+.chip.static[data-level="3"]::after { content: "★★"; }
